@@ -147,6 +147,27 @@
       "bc250_bf16_b1_us": 1317.4
     },
     {
+      "name": "deepfilternet3_erb_gru_df5",
+      "category": "Audio Speech Enhancement (ERB+GRU+Causal 5-tap DF5 FIR)",
+      "dataset": "48 kHz ERB-32 Noisy Speech Proxy (T=32, B=32)",
+      "overlay_id": "0xEBA200C8",
+      "overlay": "ebaz_hp01_bfp8_dfn3_df5 (1-lane shift-add DF5, 52.77 MHz STA, 35 DSP, 16 RAMB18E1, 9,230 LCs)",
+      "precision": "BFP8 + Q1.7 DF5",
+      "status": "verified_live",
+      "max_exact_mhz": 66.67,
+      "sta_clock_mhz": 50.0,
+      "in_snr_db": 4.1,
+      "out_snr_db": 10.85,
+      "snr_gain_db": 6.74,
+      "cyc_per_frame": 227.1,
+      "us_per_frame": 3.41,
+      "realtime_factor_10ms": 2935,
+      "b1_seq_kernel_us": 109.01,
+      "b1_seq_e2e_us": 111.35,
+      "cpu_1t_fp32_b1_us": 224.7,
+      "bc250_bf16_b1_us": 1317.4
+    },
+    {
       "name": "speech_commands_kws_cnn",
       "category": "Audio Keyword Spotting (CNN)",
       "dataset": "Google Speech Commands mini (8 spoken classes, 28x28 log-spec)",
