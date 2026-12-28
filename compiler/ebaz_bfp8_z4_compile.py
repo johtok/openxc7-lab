@@ -80,7 +80,7 @@ def main():
         b"EBAZBF84",
         int(w_all.shape[0]),
         l2_base,
-        (k2_max << 16) | (k1_max << 8) | k0_stride,
+        (((k0_stride >> 8) & 1) << 24) | (k2_max << 16) | (k1_max << 8) | (k0_stride & 0xFF),
         (sh2 << 20) | (sh1 << 16) | (g1_max << 8) | g0_max,
         bpi_m1,
         int(qX.shape[0]),
