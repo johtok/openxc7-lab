@@ -106,11 +106,26 @@
       "bc250_bf16_b1_us": 1213.3
     },
     {
-      "name": "deepfilternet3_native",
-      "category": "Audio Enhancement (Full)",
-      "dataset": "ERB Conv2D + Grouped GRU + Complex DF FIR",
-      "precision": "BFP8 / BF16",
-      "status": "queued_future"
+      "name": "deepfilternet3_erb_gru",
+      "category": "Audio Speech Enhancement (GRU + ERB Gain)",
+      "dataset": "48 kHz ERB-32 Noisy Speech Proxy (T=32, B=32)",
+      "overlay_id": "0xEBA200C4",
+      "overlay": "ebaz_hp01_bfp8_dfn3_dsp32 (88.24 MHz STA, 35 DSP, 16 RAMB18E1)",
+      "precision": "BFP8",
+      "status": "verified_live",
+      "max_exact_mhz": 100.0,
+      "in_snr_db": 4.1,
+      "out_snr_db": 11.42,
+      "snr_gain_db": 7.31,
+      "cyc_per_frame": 198.3,
+      "us_per_frame": 1.98,
+      "realtime_factor_10ms": 5043,
+      "b1_seq_kernel_us": 63.46,
+      "b1_seq_e2e_us": 65.55,
+      "cpu_1t_fp32_b1_us": 224.7,
+      "cpu_1t_bf16_b1_us": 285.8,
+      "bc250_fp32_b1_us": 1544.7,
+      "bc250_bf16_b1_us": 1317.4
     },
     {
       "name": "speech_commands_kws",

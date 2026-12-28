@@ -11,6 +11,7 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `fashion_mnist_tiny_cnn` | Apparel Vision (CNN) | `0xEBA200C2` | `133.33` | **`88.10%` / `87.90%`** | **`25.13` / `27.07`** | **`587.56` / `589.55`** | `50.2` | `187.0` |
 | `mnist_seq_lstm_qat` | Sequence (LSTM) | `0xEBA200C3` | `100.00` | **`95.30%` / `97.70%`** | **`48.68` / `50.74`** | **`1540.40` / `1542.48`** | `47.4` | `1,213.3` |
 | `dfn3_erb_audio_lstm` | Audio / DeepFilterNet3 Proxy | `0xEBA200C3` | `100.00` | **`100.00%` / `100.00%`** | **`48.68` / `50.74`** | **`1540.40` / `1542.47`** | `47.4` | `1,213.3` |
+| `deepfilternet3_erb_gru` | Speech Enhancer (ERB+GRU+Gain) | `0xEBA200C4` | `100.00` | **`+7.31 dB` SNR (`4.10→11.42`)** | **`63.46` / `65.55`** (`1.98/frm`, **`5,043×` RT**) | — | `224.7` | `1,317.4` |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB Conv2D` + grouped `GRU` + 5-tap complex `DF` FIR
