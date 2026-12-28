@@ -368,7 +368,7 @@ module ebaz_hp01_bfp8_train_dsp32 (
                     PH_BWD2: begin
                         v_d1 <= 1'b1; p_d1 <= PH_BWD2; i_d1 <= idx; h_d1 <= h1[idx[4:0]];
                         if (idx == 6'd31) begin
-                            for (i=0; i<10; i=i+1) b2[i] <= sat_b20({{4{b2[i][19]}}, b2[i]} - ({{16{dz2[i][7]}}, dz2[i]} <<< 2));
+                            for (i=0; i<10; i=i+1) b2[i] <= sat_b20($signed({{4{b2[i][19]}}, b2[i]}) - $signed({{16{dz2[i][7]}}, dz2[i]} <<< 2));
                             idx <= 6'd0; wait1 <= 1'b1; ph <= PH_UPD1;
                         end else idx <= idx + 6'd1;
                     end
@@ -377,7 +377,7 @@ module ebaz_hp01_bfp8_train_dsp32 (
                         else begin
                             v_d1 <= 1'b1; p_d1 <= PH_UPD1; i_d1 <= idx; x_d1 <= x_buf[idx];
                             if (idx == 6'd63) begin
-                                for (i=0; i<32; i=i+1) b1[i] <= sat_b20({{4{b1[i][19]}}, b1[i]} - ({{16{dz1[i][7]}}, dz1[i]} <<< 1));
+                                for (i=0; i<32; i=i+1) b1[i] <= sat_b20($signed({{4{b1[i][19]}}, b1[i]}) - $signed({{16{dz1[i][7]}}, dz1[i]} <<< 1));
                                 idx <= 6'd0; ph <= PH_IDLE;
                             end else idx <= idx + 6'd1;
                         end

@@ -221,23 +221,24 @@ module ebaz_hp01_bf16_mlp_dsp32 (
     reg [1:0] ph=PH_IDLE, lay=0;
     reg [7:0] grp=0, kt=0;
     reg [8:0] w_addr=0;
-    reg [3:0] gap=0;
+    reg [4:0] gap=0;
 
     assign eff_w_addr = w_addr;
     wire is_last_kt = (kt == ((lay == 2'd0) ? k0_max : ((lay == 2'd1) ? k1_max : k2_max)));
     wire [7:0] cur_g_max = (lay == 2'd0) ? g0_max : ((lay == 2'd1) ? g1_max : 8'd0);
 
-    // 4-cycle pipeline: 1 (BRAM rd) + 3 (bf16_mul_2lane_dsp: MREG + PREG + p_out)
+    // 5-cycle pipeline: 1 (BRAM rd) + 3 (bf16_mul_2lane_dsp) + 1 (bf16_prod_align reg!)
     reg [15:0] x_q=0;
-    reg        v_d1=0, v_d2=0, v_d3=0, v_d4=0;
-    reg [1:0]  l_d1=0, l_d2=0, l_d3=0, l_d4=0;
-    reg [7:0]  g_d1=0, g_d2=0, g_d3=0, g_d4=0;
-    reg        e_d1=0, e_d2=0, e_d3=0, e_d4=0;
+    reg        v_d1=0, v_d2=0, v_d3=0, v_d4=0, v_d5=0;
+    reg [1:0]  l_d1=0, l_d2=0, l_d3=0, l_d4=0, l_d5=0;
+    reg [7:0]  g_d1=0, g_d2=0, g_d3=0, g_d4=0, g_d5=0;
+    reg        e_d1=0, e_d2=0, e_d3=0, e_d4=0, e_d5=0;
     reg [15:0] x_s_d2=0, x_s_d3=0, x_s_d4=0;
     reg [7:0]  xe_d2=0, xe_d3=0, xe_d4=0;
     reg        xs_d2=0, xs_d3=0, xs_d4=0;
     reg [7:0]  we_d2 [0:15], we_d3 [0:15], we_d4 [0:15];
     reg        ws_d2 [0:15], ws_d3 [0:15], ws_d4 [0:15];
+    reg signed [31:0] pa_d5 [0:15];
 
     wire [7:0] xm = (x_q[14:7] == 8'd0) ? 8'd0 : {1'b1, x_q[6:0]};
     wire [15:0] prod_q [0:15];
@@ -300,7 +301,7 @@ module ebaz_hp01_bf16_mlp_dsp32 (
             dm_word<=0; dm_sub<=0; dm_pend<=0; dm_beat<=0; x_wr_idx<=0;
             pp_full<=0; wr_bank<=0; rd_bank<=0;
             ph<=PH_IDLE; lay<=0; grp<=0; kt<=0; w_addr<=0; gap<=0;
-            v_d1<=0; v_d2<=0; v_d3<=0; v_d4<=0;
+            v_d1<=0; v_d2<=0; v_d3<=0; v_d4<=0; v_d5<=0;
             pq_v<=0; am_pre_v<=0; am0_v<=0; am1_v<=0; am2_v<=0; l3_ready<=0;
             wb_aw_pend<=0; wb_w_pend<=0;
             for (i=0; i<16; i=i+1) acc[i] <= 32'sd0;
@@ -368,9 +369,9 @@ module ebaz_hp01_bf16_mlp_dsp32 (
                                 grp <= 8'd0;
                                 if (lay == 2'd0) begin
                                     pp_full[rd_bank] <= 1'b0; rd_bank <= ~rd_bank;
-                                    lay <= 2'd1; w_addr <= l2_base; gap <= 4'd22; ph <= PH_WAIT;
+                                    lay <= 2'd1; w_addr <= l2_base; gap <= 5'd23; ph <= PH_WAIT;
                                 end else if (lay == 2'd1) begin
-                                    lay <= 2'd2; w_addr <= l3_base; gap <= 4'd22; ph <= PH_WAIT;
+                                    lay <= 2'd2; w_addr <= l3_base; gap <= 5'd23; ph <= PH_WAIT;
                                 end else begin
                                     lay <= 2'd0; w_addr <= 9'd0;
                                     if (pp_full[rd_bank] && more_imgs) ph <= PH_RUN;
@@ -379,7 +380,7 @@ module ebaz_hp01_bf16_mlp_dsp32 (
                             end else grp <= grp + 8'd1;
                         end else kt <= kt + 8'd1;
                     end
-                    PH_WAIT: if (gap == 4'd0) ph <= PH_RUN; else gap <= gap - 4'd1;
+                    PH_WAIT: if (gap == 5'd0) ph <= PH_RUN; else gap <= gap - 5'd1;
                     default: ph <= PH_IDLE;
                 endcase
 
@@ -396,24 +397,30 @@ module ebaz_hp01_bf16_mlp_dsp32 (
                     ws_d4[i] <= ws_d3[i];   we_d4[i] <= we_d3[i];
                 end
 
-                pq_v <= 1'b0; am_pre_v <= 1'b0;
-                if (v_d4) begin : b_acc
+                v_d5 <= v_d4; l_d5 <= l_d4; g_d5 <= g_d4; e_d5 <= e_d4;
+                if (v_d4) begin : b_align
                     reg [7:0] anc;
                     anc = (l_d4 == 2'd0) ? e_anc0 : ((l_d4 == 2'd1) ? e_anc1 : e_anc2);
-                    if (e_d4) begin
-                        if (l_d4 == 2'd0) begin
-                            for (i=0; i<16; i=i+1) pq_val[i] <= acc[i] + bf16_prod_align(xs_d4^ws_d4[i], xe_d4, we_d4[i], prod_q[i], anc) + b0[{g_d4[1:0], i[3:0]}];
-                            pq_v <= 1'b1; pq_l <= 2'd0; pq_g <= g_d4;
-                        end else if (l_d4 == 2'd1) begin
-                            for (i=0; i<16; i=i+1) pq_val[i] <= acc[i] + bf16_prod_align(xs_d4^ws_d4[i], xe_d4, we_d4[i], prod_q[i], anc) + b1[{g_d4[0], i[3:0]}];
-                            pq_v <= 1'b1; pq_l <= 2'd1; pq_g <= g_d4;
+                    for (i=0; i<16; i=i+1)
+                        pa_d5[i] <= bf16_prod_align(xs_d4^ws_d4[i], xe_d4, we_d4[i], prod_q[i], anc);
+                end
+
+                pq_v <= 1'b0; am_pre_v <= 1'b0;
+                if (v_d5) begin : b_acc
+                    if (e_d5) begin
+                        if (l_d5 == 2'd0) begin
+                            for (i=0; i<16; i=i+1) pq_val[i] <= acc[i] + pa_d5[i] + b0[{g_d5[1:0], i[3:0]}];
+                            pq_v <= 1'b1; pq_l <= 2'd0; pq_g <= g_d5;
+                        end else if (l_d5 == 2'd1) begin
+                            for (i=0; i<16; i=i+1) pq_val[i] <= acc[i] + pa_d5[i] + b1[{g_d5[0], i[3:0]}];
+                            pq_v <= 1'b1; pq_l <= 2'd1; pq_g <= g_d5;
                         end else begin
-                            for (i=0; i<10; i=i+1) l3_reg[i] <= acc[i] + bf16_prod_align(xs_d4^ws_d4[i], xe_d4, we_d4[i], prod_q[i], anc) + b2[i[3:0]];
+                            for (i=0; i<10; i=i+1) l3_reg[i] <= acc[i] + pa_d5[i] + b2[i[3:0]];
                             am_pre_v <= 1'b1;
                         end
                         for (i=0; i<16; i=i+1) acc[i] <= 32'sd0;
                     end else begin
-                        for (i=0; i<16; i=i+1) acc[i] <= acc[i] + bf16_prod_align(xs_d4^ws_d4[i], xe_d4, we_d4[i], prod_q[i], anc);
+                        for (i=0; i<16; i=i+1) acc[i] <= acc[i] + pa_d5[i];
                     end
                 end
 
@@ -504,7 +511,7 @@ module ebaz_hp01_bf16_mlp_dsp32 (
                             imgs_done<=0; cyc<=0; ar_inf<=0; b_out<=0;
                             dm_pend<=0; dm_sub<=0; dm_beat<=0; x_wr_idx<=0; pp_full<=0; wr_bank<=0; rd_bank<=0;
                             ph<=PH_IDLE; lay<=0; grp<=0; kt<=0; w_addr<=0; gap<=0;
-                            v_d1<=0; v_d2<=0; v_d3<=0; v_d4<=0;
+                            v_d1<=0; v_d2<=0; v_d3<=0; v_d4<=0; v_d5<=0;
                             pq_v<=0; enc_v<=0; enc_i<=0; am_pre_v<=0; am0_v<=0; am1_v<=0; am2_v<=0; l3_ready<=0;
                             wb_aw_pend<=0; wb_w_pend<=0;
                             for (i=0; i<16; i=i+1) acc[i] <= 32'sd0;
