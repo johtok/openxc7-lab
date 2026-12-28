@@ -21,6 +21,8 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `digits_onfpga_train_mlp` | Autonomous Train (`FWD+BWD+SGD`) | `0xEBA200C5` (`v3`) | `66.67` (`80.00`) | **`2.78% → 80.56%`** (`76.67%` @ `80`) | **`3.12 µs/smp`** (`2.60` @ `80`, **`385k smp/s`**) | `74.74 ms` / `91.98 ms` (20 ep) | — | — |
 | `digits_native_bf16_mlp` | Native `BF16` (`E8M7`, `8 DSP`, `p5`) | `0xEBA200C6` | `100.00` (`72.84` STA) | **`95.28%` / `96.39%`** | **`3.47` / `5.56`** | **`72.92` / `75.04`** | `11.91` | `104.98` |
 | `digits_native_fp32_mlp` | Native `FP32` (`E8M23`, `16 DSP`, `p4`) | `0xEBA200C7` | `100.00` (`80.52` STA) | **`95.28%` / `96.39%`** | **`4.87` / `6.98`** (`6.04` / `8.21` @ `80`) | **`122.67` / `124.78`** | `11.91` | `104.98` |
+| `mnist_full_bf16_mlp` | Full `MNIST` `BF16` (`784→64→32→10`) | `0xEBA200C9` | `80.00` (`72.24` STA) | **`97.60%` / `97.60%`** | **`54.55` / `56.79`** | **`1,350.35` / `1,352.53`** | — | `378.11` |
+| `mnist_full_fp32_mlp` | Full `MNIST` `FP32` (`784→32→16→10`) | `0xEBA200CA` | `80.00` (`77.98` STA) | **`95.90%` / `96.60%`** | **`51.04` / `53.24`** | `662.29` / `664.45` (`b=16`) | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)
