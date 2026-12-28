@@ -1,0 +1,98 @@
+{
+  "platform": "EBAZ4205 (XC7Z010CLG400-1, 80 DSP48E1, 60 RAMB36E1, $15)",
+  "clock_policy": "Always unlock SLCR (devmem 0xF8000008 32 0xDF0D), read back 0xF8000170, verify e2e monotonic wall-clock matches kernel cyc/fclk, and restore 0x00400800 (50.00 MHz).",
+  "models": [
+    {
+      "name": "mnist_full_mlp",
+      "category": "MLP",
+      "dataset": "MNIST",
+      "overlay_id": "0xEBA200C1",
+      "overlay": "ebaz_hp01_bfp8_dsp32_z1_2e2o",
+      "precision": "BFP8 (z1-2e2o TDP)",
+      "status": "verified_live",
+      "max_exact_mhz": 100.0,
+      "accuracy_pct": 98.2,
+      "fp32_ref_pct": 98.2,
+      "avg_cyc": 381.8,
+      "b1_kernel_us": 5.59,
+      "b1_e2e_us": 7.63,
+      "b32_kernel_us": 121.0,
+      "b32_e2e_us": 123.05,
+      "cpu_1t_fp32_b1_us": 11.3,
+      "cpu_1t_bf16_b1_us": 31.4,
+      "bc250_bf16_b1_us": 378.11
+    },
+    {
+      "name": "mnist_tiny_cnn",
+      "category": "CNN",
+      "dataset": "MNIST",
+      "overlay_id": "0xEBA200C2",
+      "overlay": "ebaz_hp01_bfp8_cnn_dsp32",
+      "precision": "BFP8",
+      "status": "verified_live",
+      "max_exact_mhz": 133.33,
+      "accuracy_pct": 97.5,
+      "fp32_ref_pct": 97.4,
+      "avg_cyc": 2433.9,
+      "b1_kernel_us": 25.13,
+      "b1_e2e_us": 27.08,
+      "b32_kernel_us": 587.56,
+      "b32_e2e_us": 589.55,
+      "cpu_1t_fp32_b1_us": 50.2,
+      "cpu_1t_bf16_b1_us": 76.4,
+      "bc250_fp32_b1_us": 183.8,
+      "bc250_bf16_b1_us": 187.0
+    },
+    {
+      "name": "mnist_seq_lstm_qat",
+      "category": "LSTM",
+      "dataset": "MNIST (T=28, F=28)",
+      "overlay_id": "0xEBA200C3",
+      "overlay": "ebaz_hp01_bfp8_lstm_dsp32",
+      "precision": "BFP8 (QAT pow2)",
+      "status": "verified_live",
+      "max_exact_mhz": 100.0,
+      "accuracy_pct": 95.3,
+      "fp32_ref_pct": 97.7,
+      "avg_cyc": 4812.9,
+      "b1_kernel_us": 48.68,
+      "b1_e2e_us": 50.74,
+      "b32_kernel_us": 1540.4,
+      "b32_e2e_us": 1542.48,
+      "cpu_1t_fp32_b1_us": 47.4,
+      "cpu_1t_bf16_b1_us": 45.9,
+      "bc250_fp32_b1_us": 735.6,
+      "bc250_bf16_b1_us": 1213.3
+    },
+    {
+      "name": "fashion_mnist_tiny_cnn",
+      "category": "CNN",
+      "dataset": "Fashion-MNIST",
+      "overlay_id": "0xEBA200C2",
+      "overlay": "ebaz_hp01_bfp8_cnn_dsp32",
+      "precision": "BFP8",
+      "status": "queued_next"
+    },
+    {
+      "name": "speech_commands_kws",
+      "category": "DS-CNN / LSTM",
+      "dataset": "Google Speech Commands v2 (12-class)",
+      "precision": "BFP8 / BF16",
+      "status": "queued_future"
+    },
+    {
+      "name": "uci_har_imu_lstm",
+      "category": "LSTM",
+      "dataset": "UCI-HAR (6-class IMU)",
+      "precision": "BFP8 / BF16",
+      "status": "queued_future"
+    },
+    {
+      "name": "cifar10_tiny_cnn",
+      "category": "CNN",
+      "dataset": "CIFAR-10",
+      "precision": "BFP8 / BF16 / FP32",
+      "status": "queued_future"
+    }
+  ]
+}

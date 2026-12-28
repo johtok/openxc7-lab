@@ -6,7 +6,14 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <time.h>
 #include <unistd.h>
+
+static inline double now_us(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
+}
 
 #define GP0_BASE 0x40000000UL
 #define GP0_SIZE 0x1000UL
@@ -93,12 +100,16 @@ int main(int argc, char **argv) {
     memcpy(dma, X, 64 * 784);
     for (int bi = 0; bi < 6; bi++) {
         uint32_t b = bs[bi], c_min = 0xFFFFFFFFU, cyc = 0, st = 0;
+        double e2e_min = 1e18;
         for (int r = 0; r < reps; r++) {
+            double t0 = now_us();
             run_batch(gp0, dma_phys, dma_phys + y_off, b, &cyc, &st);
+            double dt = now_us() - t0;
             if (cyc < c_min) c_min = cyc;
+            if (dt < e2e_min) e2e_min = dt;
         }
-        printf("  b=%2u  min=%8u cyc (%6.2f us, %.2f us/img)\n",
-               b, c_min, c_min / fclk_mhz, c_min / (fclk_mhz * b));
+        printf("  b=%2u  kernel=%6.2f us (%6.2f/img)  e2e=%6.2f us  [%u cyc]\n",
+               b, c_min / fclk_mhz, c_min / (fclk_mhz * b), e2e_min, c_min);
     }
     return 0;
 }

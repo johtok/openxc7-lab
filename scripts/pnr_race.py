@@ -7,15 +7,41 @@ and aborts stalled/diverging router2 seeds automatically.
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 OVERUSED_RE = re.compile(r"iter=(\d+)\s+wires=\d+\s+overused=(\d+)")
+_LIVE_CONTAINERS: set[str] = set()
+_CLEANED = False
+
+
+def _cleanup_all_containers() -> None:
+    global _CLEANED
+    if _CLEANED:
+        return
+    _CLEANED = True
+    names = list(_LIVE_CONTAINERS)
+    _LIVE_CONTAINERS.clear()
+    for name in names:
+        subprocess.run(
+            ["podman", "rm", "-f", name],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+
+
+def _handle_term(signum: int, _frame) -> None:
+    print(f"[pnr_race] Caught signal {signum}; cleaning up {len(_LIVE_CONTAINERS)} containers...", flush=True)
+    _cleanup_all_containers()
+    raise SystemExit(128 + signum)
 
 
 def parse_iters(log_path: Path) -> list[tuple[int, int]]:
@@ -30,6 +56,7 @@ def parse_iters(log_path: Path) -> list[tuple[int, int]]:
 
 
 def kill_container(name: str) -> None:
+    _LIVE_CONTAINERS.discard(name)
     subprocess.run(
         ["podman", "rm", "-f", name],
         stdout=subprocess.DEVNULL,
@@ -70,6 +97,7 @@ def launch_seed(root: Path, out_dir: Path, seed: int, part: str, xdc: str, extra
     ]
     tag = extra_args.strip() or "default"
     print(f"[pnr_race] LAUNCH seed={seed} [{tag}] ({cname})", flush=True)
+    _LIVE_CONTAINERS.add(cname)
     proc = subprocess.Popen(cmd)
     return {"seed": seed, "cname": cname, "sdir": sdir, "proc": proc, "t0": time.monotonic(), "tag": tag}
 
@@ -98,14 +126,32 @@ PORTFOLIO_NO_SPREAD = [
 
 
 def count_dsp_in_json(top_json: Path) -> int:
+    """Count DSP48E1 recursively across module hierarchy from top."""
     try:
         data = json.loads(top_json.read_text(errors="ignore"))
-        n = 0
-        for mod in data.get("modules", {}).values():
+        modules = data.get("modules", {})
+        if not modules:
+            return 0
+        memo: dict[str, int] = {}
+
+        def count_mod(mname: str) -> int:
+            if mname in memo:
+                return memo[mname]
+            mod = modules.get(mname, {})
+            total = 0
             for cell in mod.get("cells", {}).values():
-                if cell.get("type") == "DSP48E1":
-                    n += 1
-        return n
+                ct = cell.get("type", "")
+                if ct == "DSP48E1":
+                    total += 1
+                elif ct in modules:
+                    total += count_mod(ct)
+            memo[mname] = total
+            return total
+
+        tops = [n for n, m in modules.items() if m.get("attributes", {}).get("top")]
+        if tops:
+            return sum(count_mod(t) for t in tops)
+        return max(count_mod(n) for n in modules)
     except Exception:
         return 0
 
@@ -133,6 +179,10 @@ def main() -> int:
     if not top_json.exists():
         print(f"Missing {top_json}", file=sys.stderr)
         return 2
+
+    atexit.register(_cleanup_all_containers)
+    signal.signal(signal.SIGTERM, _handle_term)
+    signal.signal(signal.SIGINT, _handle_term)
 
     dsp_cnt = count_dsp_in_json(top_json)
     use_no_spread = dsp_cnt > args.dsp_spread_limit
@@ -174,6 +224,7 @@ def main() -> int:
                 rc = job["proc"].poll()
                 elapsed = time.monotonic() - job["t0"]
                 if rc is not None:
+                    _LIVE_CONTAINERS.discard(job["cname"])
                     if rc == 0 and winner is None:
                         winner = job
                         print(f"[pnr_race] WINNER seed={job['seed']} [{job['tag']}] in {elapsed:.1f}s!", flush=True)
@@ -233,11 +284,11 @@ def main() -> int:
                     shutil.rmtree(job["sdir"], ignore_errors=True)
                 break
             active = still
-    except KeyboardInterrupt:
-        for job in active:
-            kill_container(job["cname"])
-            job["proc"].wait(timeout=15)
+    except (KeyboardInterrupt, SystemExit):
+        _cleanup_all_containers()
         raise
+    finally:
+        _cleanup_all_containers()
 
     if winner is None:
         print("[pnr_race] All seeds failed/aborted.", file=sys.stderr)

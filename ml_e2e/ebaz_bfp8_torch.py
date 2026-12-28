@@ -174,3 +174,46 @@ class BFP8MLP(nn.Module):
             f.write(x_bytes)
             f.write(y_te.astype(np.uint8).tobytes())
         return float(hw_acc), int(w_all.shape[0]), sh1, sh2
+
+
+class BFP8Conv2d(nn.Module):
+    """Drop-in replacement for nn.Conv2d with exact BFP8 STE weight quantization."""
+    def __init__(self, in_ch: int, out_ch: int, kernel_size: int = 3, stride: int = 1, padding: int = 1, bias: bool = True):
+        super().__init__()
+        self.conv = nn.Conv2d(in_ch, out_ch, kernel_size, stride=stride, padding=padding, bias=bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return F.conv2d(x, bfp8_ste(self.conv.weight), self.conv.bias, self.conv.stride, self.conv.padding)
+
+
+class BFP8LSTMCell(nn.Module):
+    """Hardware-exact BFP8 STE 4-gate LSTM matching ebaz_hp01_bfp8_lstm_dsp32 (0xEBA200C3)."""
+    def __init__(self, f_in: int, h_dim: int):
+        super().__init__()
+        self.f_in = f_in
+        self.h_dim = h_dim
+        self.weight = nn.Parameter(torch.empty(4 * h_dim, f_in + h_dim))
+        self.bias = nn.Parameter(torch.zeros(4 * h_dim))
+        k = (1.0 / h_dim) ** 0.5
+        nn.init.uniform_(self.weight, -k, k)
+        nn.init.uniform_(self.bias, -k, k)
+        # Initialize forget-gate bias slightly positive for stability
+        self.bias.data[h_dim : 2 * h_dim].fill_(0.5)
+
+    def forward(self, x_seq: torch.Tensor) -> torch.Tensor:
+        B, T, _ = x_seq.shape
+        H = self.h_dim
+        w_q = bfp8_ste(self.weight)
+        h = x_seq.new_zeros(B, H)
+        c = x_seq.new_zeros(B, H)
+        for t in range(T):
+            u = torch.cat([bfp8_ste(x_seq[:, t, :]), h], dim=1)
+            z = F.linear(u, w_q, self.bias)
+            zi, zf, zg, zo = z.chunk(4, dim=1)
+            it = torch.sigmoid(zi)
+            ft = torch.sigmoid(zf)
+            gt = torch.tanh(zg)
+            ot = torch.sigmoid(zo)
+            c = (ft * c + it * gt).clamp(-4.0, 4.0)
+            h = bfp8_ste(ot * torch.tanh(c))
+        return h

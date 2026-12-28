@@ -142,15 +142,18 @@ int main(int argc, char **argv) {
     for (int bi = 0; bi < 7; bi++) {
         uint32_t b = bs[bi];
         uint32_t c_min = 0xFFFFFFFFU, cyc = 0, st = 0;
-        double sum_c = 0;
+        double sum_c = 0, e2e_min = 1e18;
         for (int r = 0; r < reps; r++) {
+            double t0 = now_us();
             run_batch(gp0, dma_phys, dma_phys + y_off, b, beats_per_img, &cyc, &st);
+            double dt = now_us() - t0;
             if (cyc < c_min) c_min = cyc;
+            if (dt < e2e_min) e2e_min = dt;
             sum_c += cyc;
         }
         double mean_c = sum_c / reps;
-        printf("  b=%2u  min=%7u cyc (%6.2f us)  mean=%8.1f cyc (%6.2f us)\n",
-               b, c_min, c_min / fclk_mhz, mean_c, mean_c / fclk_mhz);
+        printf("  b=%2u  kernel=%6.2f us (mean %6.2f)  e2e=%6.2f us  [%u cyc]\n",
+               b, c_min / fclk_mhz, mean_c / fclk_mhz, e2e_min, c_min);
     }
     return 0;
 }
