@@ -135,11 +135,36 @@
       "status": "queued_future"
     },
     {
-      "name": "uci_har_imu_lstm",
-      "category": "LSTM",
-      "dataset": "UCI-HAR (6-class IMU)",
-      "precision": "BFP8 / BF16",
-      "status": "queued_future"
+      "name": "uci_har561_imu_mlp",
+      "category": "Smartphone IMU Activity Recognition (6-class)",
+      "dataset": "UCI-HAR (real 561-feature IMU dataset, padded 568)",
+      "overlay_id": "0xEBA200C1",
+      "overlay": "ebaz_hp01_bfp8_dsp32_z1_2e2o (shared bitstream)",
+      "precision": "BFP8 (z1-2e2o TDP)",
+      "status": "verified_live",
+      "max_exact_mhz": 100.0,
+      "accuracy_pct": 95.0,
+      "fp32_ref_pct": 95.28,
+      "avg_cyc": 1016.2,
+      "b1_kernel_us": 14.05,
+      "b1_e2e_us": 16.12,
+      "b32_kernel_us": 318.94,
+      "b32_e2e_us": 321.0
+    },
+    {
+      "name": "uci_har_raw_imu_lstm",
+      "category": "Smartphone Raw IMU (6-class, 9-ch downsampled)",
+      "dataset": "UCI-HAR Inertial Signals (T=28, F=9->28)",
+      "overlay_id": "0xEBA200C3",
+      "overlay": "ebaz_hp01_bfp8_lstm_dsp32 (shared bitstream)",
+      "precision": "BFP8 (QAT pow2)",
+      "status": "verified_live",
+      "max_exact_mhz": 100.0,
+      "accuracy_pct": 44.9,
+      "fp32_ref_pct": 42.4,
+      "avg_cyc": 4812.9,
+      "b1_kernel_us": 48.68,
+      "b1_e2e_us": 50.74
     },
     {
       "name": "cifar10_tiny_cnn",
