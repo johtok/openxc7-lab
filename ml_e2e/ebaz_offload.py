@@ -93,11 +93,12 @@ class _EbazBF16Client:
     def infer_preds(self, x: torch.Tensor) -> torch.Tensor:
         xb = _f32_to_bf16_u16(x.detach().cpu().float().numpy().reshape(-1, self.K0))
         n = xb.shape[0]
-        self.sock.sendall(struct.pack("<4I", 3, n, self.K0, 0))
-        self.sock.sendall(xb.tobytes())
-        cyc, st, n_rep, _ = struct.unpack("<4I", _recv_exact(self.sock, 16))
+        # Single coalesced send() avoids Nagle / delayed-ACK extra RTT!
+        self.sock.sendall(struct.pack("<4I", 3, n, self.K0, 0) + xb.tobytes())
+        raw = _recv_exact(self.sock, 16 + n)
+        cyc, st, n_rep, _ = struct.unpack_from("<4I", raw, 0)
         self.last_cyc = cyc
-        preds = np.frombuffer(_recv_exact(self.sock, n_rep), dtype=np.uint8).copy()
+        preds = np.frombuffer(raw, dtype=np.uint8, offset=16, count=n_rep).copy()
         return torch.from_numpy(preds.astype(np.int64))
 
 
@@ -152,6 +153,9 @@ def match_overlay(gm: torch.fx.GraphModule, example_inputs: list[torch.Tensor]) 
     return None
 
 
+_CLIENT_CACHE: dict[tuple[str, int, int], _EbazBF16Client] = {}
+
+
 def make_ebaz_backend(
     host: str | None = None,
     port: int = 5556,
@@ -173,12 +177,16 @@ def make_ebaz_backend(
             packed = _pack_bf16_mlp(model if model is not None else gm)
             if packed is not None:
                 try:
-                    cli = _EbazBF16Client(host, port, packed)
-                    if verbose:
-                        print(f"[ebaz_offload] LIVE FPGA OFFLOAD -> {host}:{port} (ID=0x{cli.overlay_id:08X})")
+                    key = (host, port, id(model if model is not None else gm))
+                    cli = _CLIENT_CACHE.get(key)
+                    if cli is None:
+                        cli = _EbazBF16Client(host, port, packed)
+                        _CLIENT_CACHE[key] = cli
+                        if verbose:
+                            print(f"[ebaz_offload] LIVE FPGA OFFLOAD -> {host}:{port} (ID=0x{cli.overlay_id:08X})")
 
                     def fpga_forward(*args: torch.Tensor) -> tuple[torch.Tensor]:
-                        x = next(a for a in args if a.ndim == 2 and a.shape[1] == cli.K0 and not isinstance(a, nn.Parameter))
+                        x = next(a for a in args if isinstance(a, torch.Tensor) and a.ndim == 2 and a.shape[1] == cli.K0 and not isinstance(a, nn.Parameter))
                         preds = cli.infer_preds(x)
                         out = torch.full((preds.shape[0], 10), -1.0, dtype=x.dtype)
                         out.scatter_(1, preds.unsqueeze(1), 1.0)

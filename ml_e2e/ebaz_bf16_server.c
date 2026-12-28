@@ -148,9 +148,12 @@ int main(int argc, char **argv) {
                     volatile uint64_t *out = (volatile uint64_t *)(dma + y_off);
                     for (uint32_t i = 0; i < cnt; i++) pbuf[off + i] = (uint8_t)(out[i] & 0xF);
                 }
-                rep[0] = tot_cyc; rep[1] = last_st; rep[2] = n_imgs;
-                if (write_all(cli, rep, sizeof(rep)) < 0) break;
-                if (write_all(cli, pbuf, n_imgs) < 0) break;
+                // Single coalesced response write (eliminates TCP delayed-ACK RTT!)
+                uint8_t out_pkt[16 + 4096];
+                rep[0] = tot_cyc; rep[1] = last_st; rep[2] = n_imgs; rep[3] = 0;
+                memcpy(out_pkt, rep, 16);
+                memcpy(out_pkt + 16, pbuf, n_imgs);
+                if (write_all(cli, out_pkt, 16 + n_imgs) < 0) break;
             } else {
                 rep[0] = 0xFFFFFFFFu;
                 if (write_all(cli, rep, sizeof(rep)) < 0) break;
