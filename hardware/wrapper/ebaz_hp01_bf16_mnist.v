@@ -154,7 +154,7 @@ module ebaz_hp01_bf16_mnist (
         .SAXIHP1RLAST(hp1_rlast), .SAXIHP1RVALID(hp1_rvalid), .SAXIHP1RREADY(hp1_rready),
         .SAXIHP1AWID(6'd0), .SAXIHP1AWADDR(32'd0), .SAXIHP1AWLEN(4'd0),
         .SAXIHP1AWSIZE(3'd3), .SAXIHP1AWBURST(2'b01), .SAXIHP1AWLOCK(2'b00),
-        .SAXIHP1ARCACHE(4'b0011), .SAXIHP1AWPROT(3'b000), .SAXIHP1AWQOS(4'd0),
+        .SAXIHP1AWCACHE(4'b0011), .SAXIHP1AWPROT(3'b000), .SAXIHP1AWQOS(4'd0),
         .SAXIHP1AWVALID(1'b0), .SAXIHP1WVALID(1'b0), .SAXIHP1BREADY(1'b1),
         .EMIOUART1RX(uart_rx), .EMIOUART1TX(uart_tx),
         .EMIOENET0GMIIRXCLK(eth_rxclk), .EMIOENET0GMIITXCLK(eth_txclk),
@@ -186,6 +186,8 @@ module ebaz_hp01_bf16_mnist (
     endgenerate
 
     // Ping-pong BF16 input buffer (up to 1024 x 16b per image -> 1 RAMB36E1!)
+    reg        wr_bank=0, rd_bank=0;
+    reg [9:0]  kt=0;
     (* ram_style = "block" *) reg [15:0] x_pp [0:2047];
     reg [15:0] x_pp_rd = 16'd0;
     reg [15:0] x_pp_wd = 16'd0;
@@ -223,12 +225,10 @@ module ebaz_hp01_bf16_mnist (
     reg [7:0]  dm_beat=0;
     reg [9:0]  x_wr_idx=0;
     reg [1:0]  pp_full=0;
-    reg        wr_bank=0, rd_bank=0;
 
     localparam PH_IDLE=2'd0, PH_RUN=2'd1, PH_WAIT=2'd2;
     reg [1:0] ph=PH_IDLE, lay=0;
     reg [7:0] grp=0;
-    reg [9:0] kt=0;
     reg [11:0] w_addr=0;
     reg [4:0] gap=0;
 

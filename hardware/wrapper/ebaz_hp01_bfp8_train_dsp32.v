@@ -131,7 +131,7 @@ module ebaz_hp01_bfp8_train_dsp32 (
         .SAXIHP1RLAST(hp1_rlast), .SAXIHP1RVALID(hp1_rvalid), .SAXIHP1RREADY(hp1_rready),
         .SAXIHP1AWID(6'd0), .SAXIHP1AWADDR(32'd0), .SAXIHP1AWLEN(4'd0),
         .SAXIHP1AWSIZE(3'd3), .SAXIHP1AWBURST(2'b01), .SAXIHP1AWLOCK(2'b00),
-        .SAXIHP1ARCACHE(4'b0011), .SAXIHP1AWPROT(3'b000), .SAXIHP1AWQOS(4'd0),
+        .SAXIHP1AWCACHE(4'b0011), .SAXIHP1AWPROT(3'b000), .SAXIHP1AWQOS(4'd0),
         .SAXIHP1AWVALID(1'b0), .SAXIHP1WVALID(1'b0), .SAXIHP1BREADY(1'b1),
         .EMIOUART1RX(uart_rx), .EMIOUART1TX(uart_tx),
         .EMIOENET0GMIIRXCLK(eth_rxclk), .EMIOENET0GMIITXCLK(eth_txclk),
@@ -357,11 +357,10 @@ module ebaz_hp01_bfp8_train_dsp32 (
                                 idx <= idx + 6'd1;
                             end else begin
                                 if (am_best_i == y_lbl) correct_cnt <= correct_cnt + 32'd1;
-                                smp_ready <= 1'b0;
                                 samples_done <= samples_done + 32'd1;
                                 idx <= 6'd0;
                                 if (train_en) ph <= PH_BWD2;
-                                else          ph <= PH_IDLE;
+                                else begin smp_ready <= 1'b0; ph <= PH_IDLE; end
                             end
                         end
                     end
@@ -378,6 +377,7 @@ module ebaz_hp01_bfp8_train_dsp32 (
                             v_d1 <= 1'b1; p_d1 <= PH_UPD1; i_d1 <= idx; x_d1 <= x_buf[idx];
                             if (idx == 6'd63) begin
                                 for (i=0; i<32; i=i+1) b1[i] <= sat_b20($signed({{4{b1[i][19]}}, b1[i]}) - $signed({{16{dz1[i][7]}}, dz1[i]} <<< 1));
+                                smp_ready <= 1'b0;
                                 idx <= 6'd0; ph <= PH_IDLE;
                             end else idx <= idx + 6'd1;
                         end

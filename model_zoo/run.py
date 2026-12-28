@@ -80,10 +80,10 @@ TARGETS = {
         "mhz": 100.0,
     },
     "digits_onfpga_train_mlp": {
-        "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v3/top.bin",
+        "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v4/top.bin",
         "runner": "/tmp/bfp8_train_runner",
         "model": "/tmp/digits_train.bin",
-        "mhz": 66.67,
+        "mhz": 80.0,
     },
 }
 
