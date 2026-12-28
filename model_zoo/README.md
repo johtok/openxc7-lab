@@ -1,5 +1,7 @@
 # EBAZ4205 Model Zoo (`XC7Z010CLG400-1`, `$15`)
 
+Run any verified model in one command: `python3 model_zoo/run.py --list` / `python3 model_zoo/run.py --model <name>`.
+
 All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-back verified (`0xF8000170`), and report both **on-chip `kernel` (`cyc / fclk`)** and **monotonic host-side `e2e`**.
 
 ## Live Verified Scoreboard (`b=1` & `b=32`, `µs`)
