@@ -269,6 +269,7 @@ module ebaz_hp01_bfp8_train_dsp32 (
             w1_we <= 1'b0;
             w2_we <= 1'b0;
             v_d1  <= 1'b0;
+            bwd_pv <= 1'b0;
             case ({aw_fire, hp0_bvalid})
                 2'b10: b_out <= b_out + 5'd1;
                 2'b01: if (b_out > 5'd0) b_out <= b_out - 5'd1;
@@ -426,7 +427,6 @@ module ebaz_hp01_bfp8_train_dsp32 (
                 end
 
                 // Stage 2 of BWD2: sum registered bwd_p[0..9] -> dz1
-                bwd_pv <= 1'b0;
                 if (bwd_pv) begin : b_bwd_sum
                     reg signed [23:0] s0, s1, s2, s3, s4, dh;
                     s0 = {{8{bwd_p[0][15]}}, bwd_p[0]} + {{8{bwd_p[1][15]}}, bwd_p[1]};
@@ -446,11 +446,11 @@ module ebaz_hp01_bfp8_train_dsp32 (
                 // On-chip LFSR weight initialization (~[-32, +31] in Q8.8)
                 lfsr <= {lfsr[30:0], lfsr[31] ^ lfsr[21] ^ lfsr[1] ^ lfsr[0]};
                 for (i=0; i<32; i=i+1) begin
-                    w1_wd[i] <= {{2{lfsr[(i)%24]}}, lfsr[(i)%24 +: 6], 8'd0};
+                    w1_wd[i] <= {{2{lfsr[(i)%24 + 5]}}, lfsr[(i)%24 +: 6], 8'd0};
                 end
                 w1_we <= 1'b1; w1_waddr <= idx;
                 if (idx < 6'd32) begin
-                    for (i=0; i<10; i=i+1) w2_wd[i] <= {{2{lfsr[(i+7)%24]}}, lfsr[(i+7)%24 +: 6], 8'd0};
+                    for (i=0; i<10; i=i+1) w2_wd[i] <= {{2{lfsr[(i+7)%24 + 5]}}, lfsr[(i+7)%24 +: 6], 8'd0};
                     w2_we <= 1'b1; w2_waddr <= idx[4:0];
                 end
                 if (idx == 6'd63) begin
