@@ -194,9 +194,15 @@ module ebaz_hp01_bfp8_train_dsp32 (
     // Layer activations & gradients
     reg signed [23:0] z1 [0:31];
     reg        [7:0]  h1 [0:31];
+    reg signed [7:0]  dz1 [0:31];
+    reg [3:0]         am_best_i=0;
+    reg signed [23:0] am_best_v=0;
     reg signed [23:0] z2 [0:9];
     reg signed [7:0]  dz2 [0:9];
-    reg signed [7:0]  dz1 [0:31];
+    reg signed [15:0] bwd_p [0:9];
+    reg               bwd_pv=0;
+    reg [4:0]         bwd_pi=0;
+    reg               bwd_pos=0;
 
     // Config & status
     reg [31:0] x_base=0, y_base=0, n_samples=0, total_beats=0;
@@ -256,7 +262,7 @@ module ebaz_hp01_bfp8_train_dsp32 (
             busy<=0; done<=0; err<=0; train_en<=0;
             beats_issued<=0; samples_done<=0; correct_cnt<=0; cyc<=0;
             ar_inf<=0; b_out<=0; dm_beat<=0; smp_ready<=0; wb_pend<=0;
-            ph<=PH_IDLE; wait1<=0; idx<=0; w1_we<=0; w2_we<=0; v_d1<=0; lfsr<=32'hACE1_1234;
+            ph<=PH_IDLE; wait1<=0; idx<=0; w1_we<=0; w2_we<=0; v_d1<=0; bwd_pv<=0; lfsr<=32'hACE1_1234;
             for (i=0; i<32; i=i+1) begin b1[i]<=0; z1[i]<=0; h1[i]<=0; dz1[i]<=0; end
             for (i=0; i<10; i=i+1) begin b2[i]<=0; z2[i]<=0; dz2[i]<=0; end
         end else begin
@@ -333,34 +339,40 @@ module ebaz_hp01_bfp8_train_dsp32 (
                             else idx <= idx + 6'd1;
                         end
                     end
-                    PH_LOSS: begin : b_loss
-                        // Wait 1 extra cycle for last FWD2 write? Handled by v_d1!
+                    PH_LOSS: begin
+                        // Serial 10-cycle argmax (eliminates 24 MHz critical path!)
                         if (!v_d1) begin
-                            reg [3:0] pred;
-                            reg signed [23:0] best_v;
-                            pred = 4'd0; best_v = z2[0];
-                            for (i=1; i<10; i=i+1) if (z2[i] > best_v) begin best_v = z2[i]; pred = i[3:0]; end
-                            if (pred == y_lbl) correct_cnt <= correct_cnt + 32'd1;
-                            for (i=0; i<10; i=i+1) begin
-                                dz2[i] <= sat_i8((z2[i] >>> 8) - ((i[3:0] == y_lbl) ? 24'sd127 : 24'sd0));
+                            if (idx == 6'd0) begin
+                                am_best_v <= z2[0];
+                                am_best_i <= 4'd0;
+                                dz2[0] <= sat_i8((z2[0] >>> 8) - ((y_lbl == 4'd0) ? 24'sd127 : 24'sd0));
+                                idx <= 6'd1;
+                            end else if (idx < 6'd10) begin
+                                if (z2[idx[3:0]] > am_best_v) begin
+                                    am_best_v <= z2[idx[3:0]];
+                                    am_best_i <= idx[3:0];
+                                end
+                                dz2[idx[3:0]] <= sat_i8((z2[idx[3:0]] >>> 8) - ((y_lbl == idx[3:0]) ? 24'sd127 : 24'sd0));
+                                idx <= idx + 6'd1;
+                            end else begin
+                                if (am_best_i == y_lbl) correct_cnt <= correct_cnt + 32'd1;
+                                smp_ready <= 1'b0;
+                                samples_done <= samples_done + 32'd1;
+                                idx <= 6'd0;
+                                if (train_en) ph <= PH_BWD2;
+                                else          ph <= PH_IDLE;
                             end
-                            smp_ready <= 1'b0;
-                            samples_done <= samples_done + 32'd1;
-                            idx <= 6'd0;
-                            if (train_en) ph <= PH_BWD2;
-                            else          ph <= PH_IDLE;
                         end
                     end
                     PH_BWD2: begin
                         v_d1 <= 1'b1; p_d1 <= PH_BWD2; i_d1 <= idx; h_d1 <= h1[idx[4:0]];
                         if (idx == 6'd31) begin
-                            // Update b2 and transition to UPD1 (wait1 for last dz1[31])
                             for (i=0; i<10; i=i+1) b2[i] <= sat_b20({{4{b2[i][19]}}, b2[i]} - ({{16{dz2[i][7]}}, dz2[i]} <<< 2));
                             idx <= 6'd0; wait1 <= 1'b1; ph <= PH_UPD1;
                         end else idx <= idx + 6'd1;
                     end
                     PH_UPD1: begin
-                        if (wait1) wait1 <= 1'b0;
+                        if (wait1 || bwd_pv) wait1 <= 1'b0;
                         else begin
                             v_d1 <= 1'b1; p_d1 <= PH_UPD1; i_d1 <= idx; x_d1 <= x_buf[idx];
                             if (idx == 6'd63) begin
@@ -395,15 +407,13 @@ module ebaz_hp01_bfp8_train_dsp32 (
                                 z2[i] <= z2[i] + {{7{m2_p[i][16]}}, m2_p[i]};
                             end
                         end
-                        PH_BWD2: begin : b_bwd2
-                            reg signed [23:0] dh;
-                            dh = 24'sd0;
+                        PH_BWD2: begin
                             for (i=0; i<10; i=i+1) begin
-                                dh = dh + $signed(w2_rd[i][15:8]) * $signed(dz2[i]);
+                                bwd_p[i] <= $signed(w2_rd[i][15:8]) * $signed(dz2[i]);
                                 w2_wd[i] <= sat_w16($signed({{8{w2_rd[i][15]}}, w2_rd[i]}) - ($signed({{7{m2_p[i][16]}}, m2_p[i]}) >>> 3));
                             end
                             w2_we <= 1'b1; w2_waddr <= i_d1[4:0];
-                            dz1[i_d1[4:0]] <= (z1[i_d1[4:0]] > 24'sd0) ? sat_i8(dh >>> 6) : 8'sd0;
+                            bwd_pv <= 1'b1; bwd_pi <= i_d1[4:0]; bwd_pos <= (z1[i_d1[4:0]] > 24'sd0);
                         end
                         PH_UPD1: begin
                             for (i=0; i<32; i=i+1) begin
@@ -415,7 +425,20 @@ module ebaz_hp01_bfp8_train_dsp32 (
                     endcase
                 end
 
-                if (samples_done >= n_samples && !v_d1 && !wb_pend && b_out == 5'd0 && ph == PH_IDLE) begin
+                // Stage 2 of BWD2: sum registered bwd_p[0..9] -> dz1
+                bwd_pv <= 1'b0;
+                if (bwd_pv) begin : b_bwd_sum
+                    reg signed [23:0] s0, s1, s2, s3, s4, dh;
+                    s0 = {{8{bwd_p[0][15]}}, bwd_p[0]} + {{8{bwd_p[1][15]}}, bwd_p[1]};
+                    s1 = {{8{bwd_p[2][15]}}, bwd_p[2]} + {{8{bwd_p[3][15]}}, bwd_p[3]};
+                    s2 = {{8{bwd_p[4][15]}}, bwd_p[4]} + {{8{bwd_p[5][15]}}, bwd_p[5]};
+                    s3 = {{8{bwd_p[6][15]}}, bwd_p[6]} + {{8{bwd_p[7][15]}}, bwd_p[7]};
+                    s4 = {{8{bwd_p[8][15]}}, bwd_p[8]} + {{8{bwd_p[9][15]}}, bwd_p[9]};
+                    dh = (s0 + s1) + (s2 + s3) + s4;
+                    dz1[bwd_pi] <= bwd_pos ? sat_i8(dh >>> 6) : 8'sd0;
+                end
+
+                if (samples_done >= n_samples && !v_d1 && !bwd_pv && !wb_pend && b_out == 5'd0 && ph == PH_IDLE) begin
                     busy <= 1'b0; done <= 1'b1;
                     hp1_arvalid <= 1'b0;
                 end

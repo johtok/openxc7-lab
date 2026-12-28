@@ -78,11 +78,20 @@ int main(int argc, char **argv) {
 
     double t_tot = now_us();
     uint32_t tot_tr_cyc = 0;
+    uint8_t *shuf = malloc((size_t)N_tr * 72);
+    uint32_t *perm = malloc(sizeof(uint32_t) * N_tr);
+    for (uint32_t i = 0; i < N_tr; i++) perm[i] = i;
+    uint32_t rng = 0x12345678U;
     for (int ep = 1; ep <= epochs; ep++) {
+        for (uint32_t i = N_tr - 1; i > 0; i--) {
+            rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5;
+            uint32_t j = rng % (i + 1), t = perm[i]; perm[i] = perm[j]; perm[j] = t;
+        }
+        for (uint32_t i = 0; i < N_tr; i++) memcpy(shuf + (size_t)i * 72, tr + (size_t)perm[i] * 72, 72);
         uint32_t ep_cyc = 0, ep_ok = 0;
         for (uint32_t off = 0; off < N_tr; off += max_chunk) {
             uint32_t cnt = (N_tr - off < max_chunk) ? (N_tr - off) : max_chunk;
-            memcpy(dma, tr + (size_t)off * 72, (size_t)cnt * 72);
+            memcpy(dma, shuf + (size_t)off * 72, (size_t)cnt * 72);
             run_chunk(gp0, dma_phys, cnt, 1, &cyc, &ok);
             ep_cyc += cyc;
             ep_ok += ok;
