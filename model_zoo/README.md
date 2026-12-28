@@ -26,6 +26,7 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `digits_native_fp32_mlp` | Native `FP32` (`E8M23`, `16 DSP`, `p4`) | `0xEBA200C7` | `100.00` (`80.52` STA) | **`95.28%` / `96.39%`** | **`4.87` / `6.98`** (`6.04` / `8.21` @ `80`) | **`122.67` / `124.78`** | `11.91` | `104.98` |
 | `mnist_full_bf16_mlp` | Full `MNIST` `BF16` (`784→64→32→10`) | `0xEBA200C9` | `80.00` (`72.24` STA) | **`97.60%` / `97.60%`** | **`54.55` / `56.79`** | **`1,350.35` / `1,352.53`** | — | `378.11` |
 | `mnist_full_fp32_mlp` | Full `MNIST` `FP32` (`784→32→16→10`) | `0xEBA200CA` | `80.00` (`77.98` STA) | **`95.90%` / `96.60%`** | **`51.04` / `53.24`** | `662.29` / `664.45` (`b=16`) | — | — |
+| `mnist_tiny_vit` | Vision Transformer (`T=16, D=32`, `Q/K/V` + softmax + `PV` + `O` + res) | `0xEBA200CD` | `66.67` (`29.25` STA) | **`88.80%` / `90.80%`** | **`102.80` / `105.11`** (`137.02` / `139.54` @ `50`) | **`3,276.74` / `3,279.26`** | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)

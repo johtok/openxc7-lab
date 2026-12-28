@@ -44,6 +44,7 @@ OVERLAYS = [
     "hardware/wrapper/ebaz_hp01_bfp8_lstm_dsp32.v",
     "hardware/wrapper/ebaz_hp01_bfp8_dfn3_dsp32.v",
     "hardware/wrapper/ebaz_hp01_bfp8_dfn3_df5.v",
+    "hardware/wrapper/ebaz_hp01_bfp8_vit_dsp32.v",
     "hardware/wrapper/ebaz_hp01_bfp8_train_dsp32.v",
     "hardware/wrapper/ebaz_hp01_bf16_mlp_dsp32.v",
     "hardware/wrapper/ebaz_hp01_bf16_mnist.v",

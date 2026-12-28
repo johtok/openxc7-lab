@@ -387,6 +387,25 @@
       "b16_e2e_us": 726.53,
       "oc_133mhz_b1_kernel_us": 47.18,
       "oc_133mhz_b1_e2e_us": 49.11
+    },
+    {
+      "name": "mnist_tiny_vit",
+      "category": "Vision Transformer (Self-Attention, T=16, D=32)",
+      "dataset": "MNIST (4x4 patches of 7x7 -> D=32, 10-class)",
+      "overlay_id": "0xEBA200CD",
+      "overlay": "ebaz_hp01_bfp8_vit_dsp32 (29.25 MHz STA, 32 DSP, 34 RAMB18E1, 12,651 LUTs, 6,043 FFs, 340.8s P&R seed=5)",
+      "precision": "BFP8 (exact integer exp-LUT softmax + pow2 residual)",
+      "status": "verified_live",
+      "max_exact_mhz": 66.67,
+      "accuracy_pct": 88.8,
+      "fp32_ref_pct": 90.8,
+      "avg_cyc": 6826.9,
+      "b1_kernel_us": 102.8,
+      "b1_e2e_us": 105.11,
+      "b32_kernel_us": 3276.74,
+      "b32_e2e_us": 3279.26,
+      "clk_50mhz_b1_kernel_us": 137.02,
+      "clk_50mhz_b1_e2e_us": 139.54
     }
   ]
 }
