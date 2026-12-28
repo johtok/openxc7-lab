@@ -366,6 +366,27 @@
       "b32_e2e_us": 589.51,
       "cpu_1t_fp32_b1_us": 50.2,
       "bc250_bf16_b1_us": 187.0
+    },
+    {
+      "name": "cifar10_rgb_tiny_cnn",
+      "category": "Object Vision (3-ch RGB CNN, 28x28x3)",
+      "dataset": "CIFAR-10 (10-class, RGB 28x28 center crop)",
+      "overlay_id": "0xEBA200CC",
+      "overlay": "ebaz_hp01_bfp8_rgb_cnn_dsp32 (101.78 MHz STA, 32 DSP, 17 RAMB18E1 + 3 RAMB36E1, 6,166 LCs, 125.0s P&R)",
+      "precision": "BFP8",
+      "status": "verified_live",
+      "max_exact_mhz": 100.0,
+      "high_clock_mhz": 133.33,
+      "accuracy_pct": 54.7,
+      "high_clock_accuracy_pct": 54.6,
+      "fp32_ref_pct": 54.2,
+      "avg_cyc": 4504.7,
+      "b1_kernel_us": 62.84,
+      "b1_e2e_us": 64.96,
+      "b16_kernel_us": 724.49,
+      "b16_e2e_us": 726.53,
+      "oc_133mhz_b1_kernel_us": 47.18,
+      "oc_133mhz_b1_e2e_us": 49.11
     }
   ]
 }

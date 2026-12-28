@@ -73,6 +73,12 @@ TARGETS = {
         "model": "/tmp/bfp8_cnn_cifar10.ebfp8cnn",
         "mhz": 133.33,
     },
+    "cifar10_rgb_tiny_cnn": {
+        "bin": "artifacts/shells/ebaz_hp01_bfp8_rgb_cnn_dsp32/top.bin",
+        "runner": "/tmp/bfp8_rgb_cnn_runner",
+        "model": "/tmp/bfp8_rgb_cnn_cifar10.ebfp8cnn",
+        "mhz": 100.0,
+    },
     "digits_onfpga_train_mlp": {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v3/top.bin",
         "runner": "/tmp/bfp8_train_runner",
