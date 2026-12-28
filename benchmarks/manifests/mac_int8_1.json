@@ -1,0 +1,16 @@
+{
+  "id": "mac_int8_1",
+  "family": "mac",
+  "category": "micro",
+  "source": "local",
+  "license": "MIT",
+  "files": ["benchmarks/micro/mac_int8_1.v", "benchmarks/micro/wrappers.v"],
+  "top": "wrap_mac_int8_1",
+  "language": "verilog",
+  "parameters": { "activation_bits": 8, "weight_bits": 8, "accumulator_bits": 32 },
+  "constraints": { "clock_port": "clk", "target_clock_mhz": 100, "xdc": "benchmarks/micro/ooc_harness.xdc" },
+  "contract": { "signed": true, "overflow": "wrap", "initiation_interval": 1, "latency_cycles": 3 },
+  "capability": "routeable",
+  "split": "dev",
+  "target": { "part": "xc7z010clg400-1" }
+}

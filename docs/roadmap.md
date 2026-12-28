@@ -1,0 +1,23 @@
+# Roadmap — OpenXC7 Lab
+
+- **Milestone 0 — Environment audit** *(done 2026-12-25)*
+  - Audited host, `localhost/ebaz-openxc7:2026-11-28`, `ebaz4205-bringup/`, and live EBAZ4205 over `ssh ebaz`.
+  - Recorded in `docs/initial_state.md` (copied from `../ebaz4205-bringup/docs/initial_state.md`).
+- **Milestone 1 — Hardware verification** *(in progress)*
+  - SSH (`Host ebaz`, key-only) and Ethernet `100/Full` verified; `dnsmasq` disabled.
+  - Built & routed `hardware/wrapper/ebaz_shell.v` (`artifacts/shell/ebaz_shell.bit`, 2.0 MB, 809 LUT / 308 FF / 1 DSP / 188.08 MHz) + `runner/hw_test.py` + `docs/hardware_runner.md`.
+  - Remaining: pick & implement live PL reload (`fpga_load.ko` on stock `5.1.5` vs rebuilt kernel with `OF_OVERLAY`/`OF_FPGA_REGION`/`VFAT_FS`), flash `ebaz_shell.bit` + a 2nd `DESIGN_ID` design, and pass 20× remote reload test.
+- **Milestone 2 — Benchmark runner** *(done 2026-12-25)*
+  - Evaluated `fpga-tool-perf` (stale, skipped) and `logikbench` (active MIT, selected).
+  - Implemented `runner/lab.py` supporting both `routeable` (Yosys + `nextpnr-xilinx` with XDC) and `synth_only` (`stat -json`), netlist caching across seeds, SQLite/JSONL logging, and `report`.
+- **Milestone 3 — Existing benchmark integration** *(in progress)*
+  - Shallow-cloned pinned `logikbench` (`58539b81d9c6`), added 10 manifests across `arithmetic`, `memory`, `blocks`, `epfl`, and `koios`, and ran `default` vs `abc9` baseline.
+  - Remaining: vendor `la_spram.v` (or swap in a local behavioral wrapper) for `lb_conv2d`, add small `koios` systolic variant, and add ZipCPU FFT/FIR.
+- **Milestone 4 — Controlled microbenchmarks** *(pending)*
+  - Parameterized Amaranth arithmetic/ML/DSP workloads with independent numerical references.
+- **Milestone 5 — Baseline characterization** *(pending)*
+  - Default vs ABC9, 5 seeds, resource utilization tiers, setup/hold verification, hardware throughput.
+- **Milestone 6 — Autotuning** *(pending)*
+- **Milestone 7 — First compiler contribution** *(pending)*
+- **Milestone 8 — DSP packing research** *(pending)*
+- **Milestone 9 — Physical optimization** *(pending)*

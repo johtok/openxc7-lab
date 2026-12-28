@@ -1,0 +1,5 @@
+FROM localhost/ebaz-openxc7:2026-11-28
+RUN apt-get -o Acquire::Retries=2 update && \
+    apt-get -y --no-install-recommends install yosys-dev g++ && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /work

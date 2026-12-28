@@ -1,0 +1,16 @@
+{
+  "id": "pair_mul_int8_8",
+  "family": "shared_mul",
+  "category": "dsp_pack",
+  "source": "local",
+  "license": "MIT",
+  "files": ["benchmarks/micro/pair_mul_int8_8.v", "benchmarks/micro/pair_mul_harness_src.v", "benchmarks/micro/wrappers.v"],
+  "top": "wrap_pair_mul_int8_8",
+  "language": "verilog",
+  "parameters": { "activation_bits": 8, "weight_bits": 8, "products": 8, "packed": false },
+  "constraints": { "clock_port": "clk", "target_clock_mhz": 100, "xdc": "benchmarks/micro/ooc_harness.xdc" },
+  "contract": { "signed": true, "overflow": "wrap", "initiation_interval": 1, "latency_cycles": 4 },
+  "capability": "routeable",
+  "split": "dev",
+  "target": { "part": "xc7z010clg400-1" }
+}

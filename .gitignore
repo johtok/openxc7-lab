@@ -1,0 +1,31 @@
+# Build artifacts & caches
+artifacts/
+results/*.sqlite
+results/*.jsonl
+results/*.csv
+results/logs/
+benchmarks/external/
+*.bit
+*.bin
+*.frames
+*.fasm
+*.json
+!benchmarks/manifests/*.json
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Compiled plugins, kernel modules & binaries
+*.so
+*.d
+*.o
+*.ko
+*.mod.c
+modules.order
+Module.symvers
+.*.cmd
+.tmp_versions/
+hardware/fpga_load/ebaz_ctl
+lab-image/ebaz_ctl
+lab-image/fpga_load.ko

@@ -1,0 +1,27 @@
+[workspace]
+name = "openxc7-lab"
+version = "0.1.0"
+description = "Reproducible open-source FPGA compiler optimization, formal verification, and live EBAZ4205 silicon lab"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.11.*"
+numpy = ">=1.26"
+scipy = ">=1.13"
+onnx = ">=1.16"
+scikit-learn = ">=1.5"
+z3-solver = ">=4.13"
+
+[pypi-dependencies]
+egglog = "*"
+qonnx = "*"
+
+[tasks]
+smt-all = "python tests/smt_verify_passes.py && python tests/smt_verify_unified_pack.py && python tests/smt_verify_horizon1.py && python tests/smt_verify_offset_pack.py"
+egglog-v1 = "python egglog_pass/rtlil_egglog.py"
+egglog-v2 = "python egglog_pass/rtlil_egglog_v2.py"
+milp-dag = "python egglog_pass/milp_dag_extract.py"
+synth-layouts = "python optimizer/synthesize_dsp_layout.py"
+qonnx-plan = "python onnx_qnn/qonnx_frontend.py"
+bist-240mac = "python runner/ebaz_bist.py artifacts/shells/ebaz_gpio_u2_240mac/top.bin 0xDA1A4DB0"

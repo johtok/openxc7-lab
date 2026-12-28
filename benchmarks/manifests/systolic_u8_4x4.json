@@ -1,0 +1,30 @@
+{
+  "id": "systolic_u8_4x4",
+  "family": "systolic_u8",
+  "category": "ml_systolic",
+  "source": "local",
+  "license": "MIT",
+  "files": [
+    "benchmarks/micro/systolic_u8.v",
+    "benchmarks/micro/wrappers.v"
+  ],
+  "top": "wrap_sys_u8_4x4",
+  "language": "verilog",
+  "parameters": {
+    "rows": 4,
+    "cols": 4,
+    "bits": 8,
+    "signed": false,
+    "packed": false
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "target_clock_mhz": 100,
+    "xdc": "benchmarks/micro/ooc_harness.xdc"
+  },
+  "capability": "routeable",
+  "split": "val",
+  "target": {
+    "part": "xc7z010clg400-1"
+  }
+}

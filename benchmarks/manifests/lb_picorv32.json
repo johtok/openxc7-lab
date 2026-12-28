@@ -1,0 +1,23 @@
+{
+  "id": "lb_picorv32",
+  "family": "riscv",
+  "category": "logikbench_sys",
+  "source": "https://github.com/zeroasiccorp/logikbench",
+  "commit": "58539b81d9c6",
+  "license": "MIT",
+  "files": [
+    "benchmarks/external/logikbench/logikbench/benchmarks/blocks/picorv32/rtl/picorv32.v"
+  ],
+  "top": "picorv32",
+  "language": "verilog",
+  "parameters": {},
+  "constraints": {
+    "clock_port": "clk",
+    "target_clock_mhz": 100
+  },
+  "capability": "synth_only",
+  "split": "holdout",
+  "target": {
+    "part": "xc7z010clg400-1"
+  }
+}

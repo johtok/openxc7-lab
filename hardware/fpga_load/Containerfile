@@ -1,0 +1,7 @@
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get -o Acquire::Retries=2 update && \
+    apt-get -y --no-install-recommends install \
+      gcc-arm-linux-gnueabihf binutils-arm-linux-gnueabihf libc6-dev-armhf-cross \
+      make bc flex bison libssl-dev libelf-dev kmod xz-utils gcc libc6-dev && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /work

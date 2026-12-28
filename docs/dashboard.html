@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>OpenXC7 Lab — Live EBAZ4205 Silicon Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 28px; }
+  h1, h2 { color: #f8fafc; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(640px, 1fr)); gap: 20px; }
+  .card { background: #1e293b; border-radius: 12px; padding: 18px; border: 1px solid #334155; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid #334155; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .kpi { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0 22px; }
+  .pill { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px 18px; }
+  .pill b { font-size: 22px; color: #34d399; display: block; }
+</style></head><body>
+<h1>OpenXC7 Lab — EBAZ4205 (XC7Z010) Verified Silicon Dashboard</h1>
+<div class="kpi">
+  <div class="pill"><b>2.81 TOP/s</b>bnn12k @ 114.29 MHz (3,177x A9)</div>
+  <div class="pill"><b>14.11M inf/s</b>qnn_10x @ 114.29 MHz (132.1x Ryzen ORT)</div>
+  <div class="pill"><b>128.0 GOP/s</b>u1_400mac @ 160.00 MHz (80/80 DSP)</div>
+  <div class="pill"><b>13 .so passes</b>Yosys 0.52 + egglog v4 + Z3/Bitwuzla</div>
+</div>
+<div class="grid">
+  <div class="card"><h2>Log-Scale Live Throughput (GOP/s)</h2>
+    <svg width="700" height="220"><text x="10" y="42" fill="#e2e8f0" font-size="12">Cortex-A9 scalar</text><rect x="195" y="26" width="15" height="22" rx="4" fill="#64748b"/><text x="218" y="42" fill="#f8fafc" font-size="12" font-weight="600">0.88 GOP/s (CPU baseline)</text><text x="10" y="78" fill="#e2e8f0" font-size="12">Cortex-A9 XNOR32</text><rect x="195" y="62" width="173" height="22" rx="4" fill="#64748b"/><text x="376" y="78" fill="#f8fafc" font-size="12" font-weight="600">28.37 GOP/s (CPU BNN (-O3))</text><text x="10" y="114" fill="#e2e8f0" font-size="12">u2_240mac (80 DSP)</text><rect x="195" y="98" width="211" height="22" rx="4" fill="#f59e0b"/><text x="414" y="114" fill="#f8fafc" font-size="12" font-weight="600">64.00 GOP/s (133.33 MHz silicon)</text><text x="10" y="150" fill="#e2e8f0" font-size="12">u1_400mac (80 DSP)</text><rect x="195" y="134" width="242" height="22" rx="4" fill="#f59e0b"/><text x="445" y="150" fill="#f8fafc" font-size="12" font-weight="600">128.00 GOP/s (160.00 MHz silicon)</text><text x="10" y="186" fill="#e2e8f0" font-size="12">bnn12k (92.9% LUT)</text><rect x="195" y="170" width="384" height="22" rx="4" fill="#a78bfa"/><text x="587" y="186" fill="#f8fafc" font-size="12" font-weight="600">2,810.00 GOP/s (114.29 MHz silicon)</text></svg></div>
+  <div class="card"><h2>ONNX qnn_digits Inference (M inf/s)</h2>
+    <svg width="680" height="220"><text x="10" y="42" fill="#e2e8f0" font-size="12">Cortex-A9 C -O3</text><rect x="195" y="26" width="4" height="22" rx="4" fill="#94a3b8"/><text x="207" y="42" fill="#f8fafc" font-size="12" font-weight="600">0.14M inf/s</text><text x="10" y="78" fill="#e2e8f0" font-size="12">Ryzen AI 7 350 ORT</text><rect x="195" y="62" width="4" height="22" rx="4" fill="#60a5fa"/><text x="207" y="78" fill="#f8fafc" font-size="12" font-weight="600">0.11M inf/s</text><text x="10" y="114" fill="#e2e8f0" font-size="12">qnn_dsp (1x, 8 DSP)</text><rect x="195" y="98" width="56" height="22" rx="4" fill="#34d399"/><text x="259" y="114" fill="#f8fafc" font-size="12" font-weight="600">1.98M inf/s</text><text x="10" y="150" fill="#e2e8f0" font-size="12">qnn_4x (4x, 32 DSP)</text><rect x="195" y="134" width="223" height="22" rx="4" fill="#10b981"/><text x="426" y="150" fill="#f8fafc" font-size="12" font-weight="600">7.90M inf/s</text><text x="10" y="186" fill="#e2e8f0" font-size="12">qnn_10x (10x, 80 DSP)</text><rect x="195" y="170" width="400" height="22" rx="4" fill="#059669"/><text x="603" y="186" fill="#f8fafc" font-size="12" font-weight="600">14.11M inf/s</text></svg></div>
+</div>
+<div class="card" style="margin-top:20px"><h2>Routed Shells (`nextpnr-xilinx 7077312a`)</h2>
+  <table><tr><th>Shell</th><th>SLICE_LUTX</th><th>SLICE_FFX</th><th>DSP48E1</th><th>CARRY4</th><th>STA Fmax*</th></tr><tr><td>ebaz_gp0_bram_stream</td><td>368</td><td>227</td><td>0</td><td>20</td><td>209.29 MHz</td></tr>
+<tr><td>ebaz_gp0_fp_engine</td><td>1,543</td><td>400</td><td>0</td><td>120</td><td>149.57 MHz</td></tr>
+<tr><td>ebaz_gp0_qnn_infer</td><td>1,184</td><td>280</td><td>27</td><td>63</td><td>99.20 MHz</td></tr>
+<tr><td>ebaz_gpio_bf16_mac</td><td>1,087</td><td>2,758</td><td>80</td><td>2</td><td>268.02 MHz</td></tr>
+<tr><td>ebaz_gpio_bf16_mmcm</td><td>1,088</td><td>2,827</td><td>80</td><td>2</td><td>271.67 MHz</td></tr>
+<tr><td>ebaz_gpio_bf16_mmcm_mreg1</td><td>1,088</td><td>2,827</td><td>80</td><td>2</td><td>275.71 MHz</td></tr>
+<tr><td>ebaz_gpio_bf16_mxfp4_hybrid</td><td>11,726</td><td>3,615</td><td>80</td><td>890</td><td>103.94 MHz</td></tr>
+<tr><td>ebaz_gpio_bnn12k</td><td>16,348</td><td>11,233</td><td>0</td><td>386</td><td>116.43 MHz</td></tr>
+<tr><td>ebaz_gpio_bnn12k_lutopt</td><td>17,451</td><td>11,233</td><td>0</td><td>386</td><td>112.50 MHz</td></tr>
+<tr><td>ebaz_gpio_bnn12k_qclone</td><td>16,343</td><td>11,297</td><td>0</td><td>386</td><td>125.90 MHz</td></tr>
+<tr><td>ebaz_gpio_bnn12k_tmdriv</td><td>16,348</td><td>11,233</td><td>0</td><td>386</td><td>97.65 MHz</td></tr>
+<tr><td>ebaz_gpio_bnn12k_x16</td><td>17,035</td><td>11,400</td><td>0</td><td>386</td><td>117.34 MHz</td></tr>
+<tr><td>ebaz_gpio_gp0_probe</td><td>51</td><td>22</td><td>0</td><td>6</td><td>439.95 MHz</td></tr>
+<tr><td>ebaz_gpio_hybrid_dualclk</td><td>14,554</td><td>10,151</td><td>80</td><td>324</td><td>122.59 MHz</td></tr>
+<tr><td>ebaz_gpio_hybrid_lut_dsp</td><td>14,504</td><td>10,047</td><td>80</td><td>322</td><td>104.00 MHz</td></tr>
+<tr><td>ebaz_gpio_kws</td><td>572</td><td>109</td><td>0</td><td>5</td><td>102.76 MHz</td></tr>
+<tr><td>ebaz_gpio_mxfp4_mac</td><td>21,297</td><td>1,814</td><td>0</td><td>1,778</td><td>98.67 MHz</td></tr>
+<tr><td>ebaz_gpio_pacc</td><td>297</td><td>448</td><td>32</td><td>0</td><td>684.46 MHz</td></tr>
+<tr><td>ebaz_gpio_qnn</td><td>1,352</td><td>282</td><td>0</td><td>113</td><td>33.01 MHz</td></tr>
+<tr><td>ebaz_gpio_qnn_10x</td><td>13,975</td><td>860</td><td>80</td><td>1,250</td><td>19.34 MHz</td></tr>
+<tr><td>ebaz_gpio_qnn_10x_cmp</td><td>14,275</td><td>860</td><td>80</td><td>1,250</td><td>21.33 MHz</td></tr>
+<tr><td>ebaz_gpio_qnn_10x_lutopt</td><td>14,275</td><td>860</td><td>80</td><td>1,250</td><td>18.83 MHz</td></tr>
+<tr><td>ebaz_gpio_qnn_4x</td><td>5,636</td><td>344</td><td>32</td><td>500</td><td>23.40 MHz</td></tr>
+<tr><td>ebaz_gpio_qnn_dsp</td><td>1,411</td><td>86</td><td>8</td><td>125</td><td>27.47 MHz</td></tr>
+<tr><td>ebaz_gpio_u1_400mac</td><td>953</td><td>160</td><td>80</td><td>2</td><td>447.83 MHz</td></tr>
+<tr><td>ebaz_gpio_u1_400mac_mmcm</td><td>913</td><td>702</td><td>80</td><td>2</td><td>420.70 MHz</td></tr>
+<tr><td>ebaz_gpio_u1_400mac_mreg1</td><td>953</td><td>160</td><td>80</td><td>2</td><td>419.82 MHz</td></tr>
+<tr><td>ebaz_gpio_u1_400mac_pipe</td><td>952</td><td>603</td><td>80</td><td>2</td><td>387.00 MHz</td></tr>
+<tr><td>ebaz_gpio_u1_400mac_ptree</td><td>911</td><td>702</td><td>80</td><td>2</td><td>472.59 MHz</td></tr>
+<tr><td>ebaz_gpio_u2_240mac</td><td>1,236</td><td>161</td><td>80</td><td>2</td><td>360.49 MHz</td></tr>
+<tr><td>ebaz_hp01_dma_pipe</td><td>1,271</td><td>515</td><td>0</td><td>89</td><td>130.50 MHz</td></tr>
+<tr><td>ebaz_hp0_dma_bench</td><td>770</td><td>374</td><td>0</td><td>34</td><td>192.09 MHz</td></tr>
+<tr><td>ebaz_hp0_dma_pipe</td><td>988</td><td>415</td><td>0</td><td>50</td><td>200.64 MHz</td></tr>
+<tr><td>shell_mac_1</td><td>776</td><td>308</td><td>1</td><td>27</td><td>189.04 MHz</td></tr>
+<tr><td>shell_mac_2</td><td>776</td><td>308</td><td>1</td><td>27</td><td>190.15 MHz</td></tr></table>
+  <p style="font-size:12px;color:#94a3b8">*See analysis/dsp48e1_sta_audit.py for DSP48E1 MREG=0 STA caveats vs live SLCR-verified silicon Fmax.</p>
+</div></body></html>

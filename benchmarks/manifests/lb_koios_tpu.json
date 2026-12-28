@@ -1,0 +1,23 @@
+{
+  "id": "lb_koios_tpu",
+  "family": "systolic",
+  "category": "logikbench_koios",
+  "source": "https://github.com/zeroasiccorp/logikbench",
+  "commit": "58539b81d9c6",
+  "license": "MIT",
+  "files": [
+    "benchmarks/external/logikbench/logikbench/benchmarks/koios/tpu_like_small_os/rtl/tpu_like_small_os.v"
+  ],
+  "top": "matmul_16x16_systolic",
+  "language": "verilog",
+  "parameters": {},
+  "constraints": {
+    "clock_port": "clk",
+    "target_clock_mhz": 100
+  },
+  "capability": "synth_only",
+  "split": "holdout",
+  "target": {
+    "part": "xc7z010clg400-1"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "lb_firfix",
+  "family": "fir",
+  "category": "logikbench_dsp",
+  "source": "https://github.com/zeroasiccorp/logikbench",
+  "commit": "58539b81d9c6",
+  "license": "MIT",
+  "files": [
+    "benchmarks/external/logikbench/logikbench/benchmarks/blocks/firfix/rtl/firfix.v"
+  ],
+  "top": "firfix",
+  "language": "verilog",
+  "parameters": {},
+  "constraints": {
+    "clock_port": "clk",
+    "target_clock_mhz": 100
+  },
+  "capability": "synth_only",
+  "split": "dev",
+  "target": {
+    "part": "xc7z010clg400-1"
+  }
+}
