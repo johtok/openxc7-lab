@@ -245,6 +245,8 @@ module ebaz_hp01_bfp8_dsp32_z1_2e2o (
     reg        tog_e=0, tog_o=0;
     reg [7:0]  l1_ea_cnt [0:1], l1_eb_cnt [0:1], l1_oa_cnt [0:1], l1_ob_cnt [0:1];
     reg [7:0]  l1_kmax [0:1];
+    reg        kmax_pend=0, kmax_bank=0;
+    reg [7:0]  kmax_ea=0, kmax_eb=0, kmax_oa=0, kmax_ob=0;
 
     // Hidden layer compaction state (drains 2 even + 2 odd per cycle = 4 cyc/group!)
     reg        dr_v=0, dr_l=0;
@@ -418,6 +420,7 @@ module ebaz_hp01_bfp8_dsp32_z1_2e2o (
             l1_ea_cnt[0]<=0; l1_ea_cnt[1]<=0; l1_eb_cnt[0]<=0; l1_eb_cnt[1]<=0;
             l1_oa_cnt[0]<=0; l1_oa_cnt[1]<=0; l1_ob_cnt[0]<=0; l1_ob_cnt[1]<=0;
             l1_kmax[0]<=1; l1_kmax[1]<=1;
+            kmax_pend<=0; kmax_bank<=0; kmax_ea<=0; kmax_eb<=0; kmax_oa<=0; kmax_ob<=0;
             dr_v<=0; dr_l<=0; dr_step<=0; dr_g<=0;
             h1_ea_c<=0; h1_eb_c<=0; h1_oa_c<=0; h1_ob_c<=0; h1_te<=0; h1_to<=0;
             h2_ea_c<=0; h2_eb_c<=0; h2_oa_c<=0; h2_ob_c<=0; h2_te<=0; h2_to<=0;
@@ -507,20 +510,28 @@ module ebaz_hp01_bfp8_dsp32_z1_2e2o (
                     end
 
                     if (hb_is_last) begin
-                        me = (nea >= neb) ? nea : neb;
-                        mo = (noa >= nob) ? noa : nob;
-                        mm = (me >= mo)   ? me  : mo;
                         l1_ea_cnt[wr_bank] <= nea; l1_eb_cnt[wr_bank] <= neb;
                         l1_oa_cnt[wr_bank] <= noa; l1_ob_cnt[wr_bank] <= nob;
-                        l1_kmax[wr_bank]   <= (mm == 8'd0) ? 8'd1 : mm;
+                        kmax_pend <= 1'b1; kmax_bank <= wr_bank;
+                        kmax_ea <= nea; kmax_eb <= neb; kmax_oa <= noa; kmax_ob <= nob;
                         wea_c <= 8'd0; web_c <= 8'd0; woa_c <= 8'd0; wob_c <= 8'd0;
                         tog_e <= 1'b0; tog_o <= 1'b0;
-                        pp_full[wr_bank] <= 1'b1;
                         wr_bank <= ~wr_bank;
                     end else begin
                         wea_c <= nea; web_c <= neb; woa_c <= noa; wob_c <= nob;
                         tog_e <= nte; tog_o <= nto;
                     end
+                end
+
+                // Pipelined 1-cycle l1_kmax calculation (cuts 77.89 MHz critical path!)
+                if (kmax_pend) begin : b_kmax
+                    reg [7:0] me, mo, mm;
+                    me = (kmax_ea >= kmax_eb) ? kmax_ea : kmax_eb;
+                    mo = (kmax_oa >= kmax_ob) ? kmax_oa : kmax_ob;
+                    mm = (me >= mo) ? me : mo;
+                    l1_kmax[kmax_bank] <= (mm == 8'd0) ? 8'd1 : mm;
+                    pp_full[kmax_bank] <= 1'b1;
+                    kmax_pend <= 1'b0;
                 end
 
                 // Compute FSM
@@ -763,6 +774,7 @@ module ebaz_hp01_bfp8_dsp32_z1_2e2o (
                             l1_ea_cnt[0]<=0; l1_ea_cnt[1]<=0; l1_eb_cnt[0]<=0; l1_eb_cnt[1]<=0;
                             l1_oa_cnt[0]<=0; l1_oa_cnt[1]<=0; l1_ob_cnt[0]<=0; l1_ob_cnt[1]<=0;
                             l1_kmax[0]<=1; l1_kmax[1]<=1;
+                            kmax_pend<=0; kmax_bank<=0;
                             dr_v<=0; dr_step<=0;
                             h1_ea_c<=0; h1_eb_c<=0; h1_oa_c<=0; h1_ob_c<=0; h1_te<=0; h1_to<=0;
                             h2_ea_c<=0; h2_eb_c<=0; h2_oa_c<=0; h2_ob_c<=0; h2_te<=0; h2_to<=0;
