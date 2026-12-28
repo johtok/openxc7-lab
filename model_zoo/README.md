@@ -22,8 +22,6 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `digits_native_fp32_mlp` | Native `FP32` (`E8M23`, `16 DSP`, `p4`) | `0xEBA200C7` | `100.00` (`80.52` STA) | **`95.28%` / `96.39%`** | **`4.87` / `6.98`** (`6.04` / `8.21` @ `80`) | **`122.67` / `124.78`** | `11.91` | `104.98` |
 
 ## Queued Embedded / Wild Additions
-- **Full DeepFilterNet3-style denoiser:** `ERB Conv2D` + grouped `GRU` + 5-tap complex `DF` FIR
-- **Google Speech Commands v2** (`DS-CNN` & `LSTM` Audio KWS)
-- **UCI-HAR** (smartphone IMU gesture LSTM)
-- **CIFAR-10** (tiny RGB CNN)
-- Future precision tracks: **native `BF16`**, **native `FP32`**, and **on-FPGA `W^T δ` / `δ x^T` training**.
+- **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)
+- **Scale `BF16` (`0xEBA200C6`) / `FP32` (`0xEBA200C7`) to full `MNIST` (`784→64→32→10`):** `BF16` needs `48 RAMB18E1` (40% of chip), `FP32` needs `96 RAMB18E1` (80% of chip)
+- **Trainer `0xEBA200C5` `80.56% → 97.22%`:** needs `iverilog`/`verilator` installed to dump exact cycle-1 divergence vs Python (FSM timing already exact at `208.1 cyc/sample`)
