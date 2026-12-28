@@ -200,6 +200,28 @@
       "b32_e2e_us": 126.39
     },
     {
+      "name": "digits_native_fp32_mlp",
+      "category": "Native IEEE-754 FP32 (E8M23) Inference",
+      "dataset": "sklearn 8x8 Handwritten Digits (64->32->16->10)",
+      "overlay_id": "0xEBA200C7",
+      "overlay": "ebaz_hp01_fp32_mlp_dsp32 (55.85 MHz STA, 16 DSP, 8 RAMB18E1, 6,579 LCs, 130.0s P&R)",
+      "precision": "FP32 (E8M23)",
+      "status": "verified_live",
+      "max_exact_mhz": 66.67,
+      "sta_clock_mhz": 50.0,
+      "accuracy_pct": 95.28,
+      "fp32_ref_pct": 96.39,
+      "avg_cyc": 379.6,
+      "b1_kernel_us": 9.5,
+      "b1_e2e_us": 12.01,
+      "b32_kernel_us": 243.86,
+      "b32_e2e_us": 246.4,
+      "oc_66_67mhz_b1_kernel_us": 7.17,
+      "oc_66_67mhz_b1_e2e_us": 9.43,
+      "oc_66_67mhz_b32_kernel_us": 182.93,
+      "oc_66_67mhz_b32_e2e_us": 185.2
+    },
+    {
       "name": "cifar10_tiny_cnn",
       "category": "CNN",
       "dataset": "CIFAR-10",

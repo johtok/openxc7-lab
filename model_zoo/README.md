@@ -16,6 +16,7 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `uci_har_raw_imu_lstm` | Real Raw IMU (9-ch, T=28) | `0xEBA200C3` | `100.00` | **`44.90%` / `42.40%`** | **`48.68` / `50.74`** | **`1,540.40` / `1,542.47`** | — | — |
 | `digits_onfpga_train_mlp` | Autonomous Train (`FWD+BWD+SGD`) | `0xEBA200C5` | `100.00` | **`5.28% → 73.61%`** (20 ep) | **`2.07 µs/smp`** (**`483k smp/s`**) | `59.50 ms` / `76.25 ms` (20 ep) | — | — |
 | `digits_native_bf16_mlp` | Native `BF16` (`E8M7`, `8 DSP`) | `0xEBA200C6` | `50.00` | **`95.28%` / `96.39%`** | **`6.08` / `8.57`** | **`123.88` / `126.39`** | — | — |
+| `digits_native_fp32_mlp` | Native `FP32` (`E8M23`, `16 DSP`) | `0xEBA200C7` | `50.00` (`66.67` OC) | **`95.28%` / `96.39%`** | **`9.50` / `12.01`** (`7.17` / `9.43` OC) | **`243.86` / `246.40`** (`182.93` / `185.20` OC) | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB Conv2D` + grouped `GRU` + 5-tap complex `DF` FIR
