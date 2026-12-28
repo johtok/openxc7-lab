@@ -19,7 +19,14 @@
 #include <sys/ioctl.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
+#include <time.h>
 #include <unistd.h>
+
+static inline double now_us(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e6 + ts.tv_nsec * 1e-3;
+}
 
 #define GP0_BASE          0x40000000u
 #define FPGA_DMA_GET_PHYS _IOR('D', 1, uint64_t)
@@ -113,6 +120,32 @@ int main(int argc, char **argv) {
             volatile uint64_t *out = (volatile uint64_t *)(dma + y_off);
             for (uint32_t i = 0; i < n_imgs; i++) tx[16 + i] = (uint8_t)(out[i] & 0xF);
             sendto(srv, tx, 16 + n_imgs, 0, (struct sockaddr *)&cli, clen);
+        } else if (cmd == 5) {
+            // Resident run: a0=reps (b=1 inferences), a1=K0 (uses DMA buffer already loaded by cmd=3/6)
+            uint32_t reps = a0, K0 = a1, bpi = K0 / 4;
+            if (reps > 100000) reps = 100000;
+            uint32_t y_off = 32 * K0 * 2;
+            uint32_t tot_cyc = 0;
+            double t0 = now_us();
+            for (uint32_t r = 0; r < reps; r++) {
+                gp0[0x04 / 4] = dma_phys;
+                gp0[0x08 / 4] = dma_phys + y_off;
+                gp0[0x1C / 4] = 1;
+                gp0[0x20 / 4] = bpi;
+                gp0[0x0C / 4] = 1;
+                uint32_t st = 0;
+                for (int spin = 0; spin < 1000000; spin++) {
+                    st = gp0[0x10 / 4];
+                    if ((st & 2) && !(st & 1)) break;
+                }
+                tot_cyc += gp0[0x14 / 4];
+            }
+            double e2e_us = now_us() - t0;
+            rep[0] = tot_cyc;
+            rep[1] = (uint32_t)(e2e_us + 0.5);
+            rep[2] = reps;
+            rep[3] = ((volatile uint64_t *)(dma + y_off))[0] & 0xF;
+            sendto(srv, rep, 16, 0, (struct sockaddr *)&cli, clen);
         }
     }
     return 0;
