@@ -8,6 +8,8 @@ A reproducible open-source FPGA compiler benchmarking, optimization, and hardwar
 - `benchmarks/manifests/` — machine-readable YAML benchmark manifests
 - `benchmarks/micro/` — controlled RTL microbenchmarks
 - `runner/lab.py` — lightweight orchestrator using rootless Podman (`localhost/ebaz-openxc7:2026-11-28`)
+- `compiler/ebaz_ir_amaranth.py` — **preferred overlay generator** (`PyTorch Sequential` / `LayerOp` IR → **Amaranth HDL** → `RTLIL` → `Yosys` wrapping `bfp8_dot4x16_sm_dsp32`; swept 5/5 real-model benchmarks vs Calyx in `backend_bench/`)
+- `model_zoo/` — 22 unique live-verified models across 13 overlays (`0xEBA200C1`–`0xEBA200CE`), runnable via `python3 model_zoo/run.py --model <name>`
 - `results/` — ignored SQLite/JSONL/log artifacts from runs
 - `artifacts/` — ignored synthesis netlists (cached by config hash), FASM, and bitstreams
 
