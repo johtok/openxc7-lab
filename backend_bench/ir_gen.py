@@ -183,9 +183,8 @@ def emit_calyx(ops: list[LayerOp], out_path: Path) -> None:
       l{li}_d{i}[done] = y_sr.done;
     }}""")
         dseq = " ".join(f"l{li}_d{i};" for i in range(16))
-        ctrl_layers.append(
-            f"      repeat {op.n_groups} {{ seq {{ init_inner; repeat {op.n_kt} {{ step_dot; }} seq {{ {dseq} }} inc_grp; }} }}"
-        )
+        body = f"seq {{ init_inner; repeat {op.n_kt} {{ step_dot; }} seq {{ {dseq} }} inc_grp; }}"
+        ctrl_layers.append(f"      {body}" if op.n_groups == 1 else f"      repeat {op.n_groups} {{ {body} }}")
 
     futil = f"""import "primitives/core.futil";
 import "primitives/binary_operators.futil";

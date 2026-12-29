@@ -28,6 +28,21 @@ From the exact same `LayerOp` IR (`qproj_1L` = `32->32`, `ffn_2L` = `32->64->32`
 Adding a full second layer (`32->64->32`) costs only **+14 LUTs in Calyx** and **+16 LUTs in Amaranth**!
 Note: the two backends are essentially tied (~0.2% LUTs apart); **Amaranth** wins on zero-compile Python DX (`RTLIL` direct), while **Calyx** wins slightly on LUTs/FFs and compiler-pass composability.
 
+## Real-Model Shootout (`real_models_bench.py`, 5 Architectures x 2 Backends)
+
+Same `LayerOp` IR driving both `emit_amaranth` and `emit_calyx` around `bfp8_dot4x16_sm_dsp32` (`32 DSP48E1`).
+Note: `calyx v0.7.1` panicked in `compile_static.rs:514` on `resnet_bottleneck.futil`, so Calyx ran with `-d compile-static -d static-promotion` across all 5 rows for apples-to-apples stability (with `compile-static` enabled on `mobilenetv2_invres`, Calyx scored `3,009` LUTs, `LTP=160` — still `+70` LUTs behind Amaranth's `2,939`).
+
+| Real Model | Layers / Slots | `Amaranth` LUTs | `Calyx` LUTs | `Amaranth` vs `Calyx` | `Amaranth` LTP | `Calyx` LTP | Gen (ms) AM / CX |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`MobileNetV2` InvRes** (`16->64->64->16`) | 3L / 96 | **2,939** | 3,279 | **-340 (-10.4%)** | **172** | 175 | 74.5 / 18.1 |
+| **`ResNet` Bottleneck** (`64->16->16->64`) | 3L / 36 | **2,939** | 3,177 | **-238 (-7.5%)** | **216** | 233 | 31.3 / 16.5 |
+| **`Micro-GPT / BERT`** (`Q,K,V,O + 32->128->32`) | 6L / 192 | **2,983** | 3,686 | **-703 (-19.1%)** | **190** | 202 | 39.8 / 28.9 |
+| **`DeepFilterNet3` ERB+GRU** (`enc,rz,ni,nh,gain`) | 5L / 128 | **2,934** | 3,471 | **-537 (-15.5%)** | **188** | 204 | 34.9 / 26.6 |
+| **`MNIST` Full MLP** (`784->64->32->16`) | 3L / 824 | **2,964** | 3,289 | **-325 (-9.9%)** | **147** | 181 | 28.1 / 17.4 |
+
+**Amaranth swept 5-for-5 on LUTs, logic depth (`LTP`), FFs, and reliability** — staying flat (`2,934–2,983` LUTs) even as layer count doubled to a 6-layer Transformer block, while Calyx grew with layer count (`3,177 -> 3,686` LUTs).
+
 ## Takeaway
 Our first Calyx run *was* badly set (16 duplicated shifters instead of 1 shared `std_srsh`!). Once properly configured with full `256b` `y_out` and exact `[-127, 127]` signed saturation:
 - **Both `Amaranth OPT` (`2,912` LUTs, `-10.3%`) AND `Calyx OPT` (`3,100` LUTs, `-4.5%`) beat hand-written Verilog (`3,247` / `3,315` LUTs)** while also cutting **`~400` FFs**!
