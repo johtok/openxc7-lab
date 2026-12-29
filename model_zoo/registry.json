@@ -580,6 +580,29 @@
       "dma_overhead_pct": 2.9,
       "total_5ep_kernel_ms": 1600.9,
       "total_5ep_e2e_ms": 1809.8
+    },
+    {
+      "name": "mnist_onfpga_train16_v3_pipe",
+      "category": "Autonomous On-FPGA Training (16-lane Amaranth TDP + flush_p + 2-stage UPD2 + HP1 DMA)",
+      "dataset": "MNIST (784->32->10, 5,000 train / 1,000 test, 5 ep)",
+      "overlay_id": "0xEBA200D2",
+      "overlay": "ebaz_hp01_am_train16_v3 (Amaranth HDL, 101.74 MHz STA, 8,227 SLICE_LUTX, 35 DSP (-16 vs v2!), 16 RAMB36+1 RAMB18, 80.0s P&R seed=5)",
+      "precision": "Q8.8 master / INT8 MAC",
+      "status": "verified_live",
+      "max_exact_mhz": 66.67,
+      "init_accuracy_pct": 9.7,
+      "accuracy_pct": 84.6,
+      "ep1_accuracy_pct": 77.8,
+      "train_samples_per_sec": 14808,
+      "kernel_samples_per_sec": 15238,
+      "inf_cyc": 2048,
+      "b1_kernel_us": 30.72,
+      "ep_kernel_ms": 328.1,
+      "ep_e2e_ms": 337.7,
+      "dma_overhead_pct": 2.8,
+      "total_5ep_kernel_ms": 1640.6,
+      "total_5ep_e2e_ms": 1852.9,
+      "oc_80mhz_note": "init=97/1000 exact, ep1..5=76.4/80.1/82.5/80.1/76.5% @ 17,671 smp/s e2e; Fashion init=107/1000 & ep1=27.8% exact, ep5=57.3%"
     }
   ]
 }
