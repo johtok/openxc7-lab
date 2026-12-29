@@ -91,6 +91,18 @@ TARGETS = {
         "model": "/tmp/bfp8_fashion_tiny_vit.ebfp8vit",
         "mhz": 100.0,
     },
+    "mnist_tiny_vit_ffn": {
+        "bin": "artifacts/shells/ebaz_hp01_bfp8_vit_ffn_dsp32/top.bin",
+        "runner": "/tmp/bfp8_vit_ffn_runner",
+        "model": "/tmp/bfp8_tiny_vit_ffn.ebfp8vffn",
+        "mhz": 66.67,
+    },
+    "fashion_mnist_tiny_vit_ffn": {
+        "bin": "artifacts/shells/ebaz_hp01_bfp8_vit_ffn_dsp32/top.bin",
+        "runner": "/tmp/bfp8_vit_ffn_runner",
+        "model": "/tmp/bfp8_fashion_tiny_vit_ffn.ebfp8vffn",
+        "mhz": 80.0,
+    },
     "digits_onfpga_train_mlp": {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v4/top.bin",
         "runner": "/tmp/bfp8_train_runner",

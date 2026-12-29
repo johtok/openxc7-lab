@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EBAZ4205 Model Zoo & TinyViT Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #121722;
+    --panel-2: #171e2c;
+    --border: #263042;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --purple: #a78bfa;
+    --rose: #fb7185;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(56,189,248,0.09), transparent 60%),
+                radial-gradient(900px 500px at 85% 0%, rgba(167,139,250,0.08), transparent 60%),
+                var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 60px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+  }
+  h1 { margin: 0; font-size: 1.9rem; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-family: var(--mono); font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip.live { color: var(--green); border-color: rgba(52,211,153,0.35); background: rgba(52,211,153,0.08); }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--purple));
+  }
+  .kpi.green::before { background: linear-gradient(90deg, var(--green), var(--accent)); }
+  .kpi.amber::before { background: linear-gradient(90deg, var(--amber), var(--rose)); }
+  .kpi .label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi .val { font-family: var(--mono); font-size: 1.65rem; font-weight: 700; margin: 6px 0 2px; }
+  .kpi .sub { font-size: 0.8rem; color: var(--muted); }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-bottom: 24px; }
+  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; margin-bottom: 22px;
+  }
+  .card h2 {
+    margin: 0 0 12px; font-size: 1.15rem; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .card h2 small { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); font-weight: 400; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  button.btn {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; cursor: pointer; font-family: var(--sans);
+    transition: 0.15s ease;
+  }
+  button.btn:hover { color: var(--text); border-color: var(--accent); }
+  button.btn.active {
+    background: rgba(56,189,248,0.16); color: var(--accent); border-color: rgba(56,189,248,0.5);
+    font-weight: 600;
+  }
+  input.search {
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; min-width: 210px; margin-left: auto;
+  }
+  input.search:focus { outline: none; border-color: var(--accent); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid rgba(38,48,66,0.75); text-align: left; vertical-align: middle; }
+  th {
+    color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.04em; cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  th:hover { color: var(--accent); }
+  td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  tr:hover td { background: rgba(255,255,255,0.025); }
+  .model-name { font-family: var(--mono); font-weight: 600; color: #f1f5f9; }
+  .model-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block; font-family: var(--mono); font-size: 0.72rem;
+    padding: 2px 7px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .badge.vit { color: var(--purple); border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.1); }
+  .badge.cnn { color: var(--accent); border-color: rgba(56,189,248,0.4); background: rgba(56,189,248,0.1); }
+  .badge.audio { color: var(--amber); border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.1); }
+  .badge.fp { color: var(--rose); border-color: rgba(251,113,133,0.4); background: rgba(251,113,133,0.1); }
+  .badge.train { color: var(--green); border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.1); }
+  .win { color: var(--green); font-weight: 600; }
+  .dim { color: var(--muted); }
+
+  .legend { display: flex; gap: 16px; font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .chart-note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+  .vit-banner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+  }
+  .vit-stat {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .vit-stat .t { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .vit-stat .n { font-family: var(--mono); font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+  .vit-stat .d { font-size: 0.78rem; color: var(--green); margin-top: 2px; }
+
+  .overlays {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+  }
+  .ov {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .ov .id { font-family: var(--mono); color: var(--accent); font-size: 0.82rem; font-weight: 700; }
+  .ov .nm { font-size: 0.9rem; font-weight: 600; margin: 3px 0; }
+  .ov .meta { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); }
+
+  footer {
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.8rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+  }
+  code { font-family: var(--mono); background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>EBAZ4205 <span>Model Zoo</span> &amp; TinyViT</h1>
+      <p class="subtitle">Xilinx Zynq XC7Z010CLG400-1 &middot; 80 DSP48E1 &middot; 60 RAMB36E1 &middot; $15 OpenXC7 FPGA Accelerator</p>
+    </div>
+    <div class="pill-row">
+      <span class="chip live">&#9679; LIVE SILICON VERIFIED</span>
+      <span class="chip">HEAD aa82696</span>
+      <span class="chip">SLCR 0xF8000170 Verified</span>
+      <span class="chip">11/11 iverilog Lint</span>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi green">
+      <div class="label">Live-Verified Models</div>
+      <div class="val">20 / 20</div>
+      <div class="sub">Unique models across 12 overlays (<code>0xEBA200C1</code>&ndash;<code>CD</code>)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">TinyViT STA Boost</div>
+      <div class="val">74.34 MHz</div>
+      <div class="sub">Up from 29.25 MHz (<strong>+2.54&times;</strong> via <code>PH_ARG</code>)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Fastest b=1 Inference</div>
+      <div class="val">3.47 &micro;s</div>
+      <div class="sub">Native BF16 <code>digits</code> (5.56 &micro;s e2e @ 100 MHz)</div>
+    </div>
+    <div class="kpi amber">
+      <div class="label">On-FPGA Training</div>
+      <div class="val">368.6k smp/s</div>
+      <div class="sub">Autonomous FWD+BWD+SGD: 8.89% &rarr; <strong>97.78%</strong></div>
+    </div>
+    <div class="kpi green">
+      <div class="label">TinyViT vs BC-250 GPU</div>
+      <div class="val">4.53&times; faster</div>
+      <div class="sub">Fashion-MNIST b=1: 68.70 vs 311.27 &micro;s</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card" style="margin-bottom:0">
+      <h2>
+        Latency Comparison (b=1, &micro;s &mdash; lower is better)
+        <small id="chartSub">EBAZ4205 kernel vs AMD BC-250 ROCm GPU (BF16)</small>
+      </h2>
+      <div class="controls" style="margin-bottom:8px">
+        <button class="btn active" id="btnVsGpu" onclick="setChartMode('gpu')">vs BC-250 GPU (BF16)</button>
+        <button class="btn" id="btnVsCpu" onclick="setChartMode('cpu')">vs Host CPU 1T (FP32)</button>
+        <button class="btn active" id="btnLog" onclick="toggleScale()">Log Scale</button>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--green)"></i>EBAZ4205 FPGA (kernel)</span>
+        <span><i class="dot" id="cmpDot" style="background:var(--purple)"></i><span id="cmpLabel">BC-250 ROCm GPU (BF16)</span></span>
+      </div>
+      <div id="chartBox"></div>
+      <div class="chart-note">All FPGA timings are SLCR-unlocked, read-back verified, and measured on live XC7Z010 silicon.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:0">
+      <h2>TinyViT Self-Attention Deep Dive <small>0xEBA200CD &middot; T=16, D=32</small></h2>
+      <div class="vit-banner">
+        <div class="vit-stat">
+          <div class="t">v1 &rarr; v2 Pipelining</div>
+          <div class="n">29.25 &rarr; 74.34 MHz</div>
+          <div class="d">10-cyc serial PH_ARG (+10 cyc total)</div>
+        </div>
+        <div class="vit-stat">
+          <div class="t">P&amp;R Time (seed=5)</div>
+          <div class="n">340.8 &rarr; 295.0 s</div>
+          <div class="d">32 DSP48E1 &middot; 34 RAMB18E1</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>FCLK0</th>
+              <th>SLCR Reg</th>
+              <th class="num">MNIST Acc</th>
+              <th class="num">Fashion Acc</th>
+              <th class="num">b=1 k / e2e (&micro;s)</th>
+              <th class="num">img/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">50.00 MHz</td>
+              <td><code>0x00400800</code></td>
+              <td class="num win">88.80%</td>
+              <td class="num win">79.70%</td>
+              <td class="num">137.22 / 139.75</td>
+              <td class="num">7,313</td>
+            </tr>
+            <tr>
+              <td class="num">66.67 MHz</td>
+              <td><code>0x00400600</code></td>
+              <td class="num win">88.80%</td>
+              <td class="num win">79.70%</td>
+              <td class="num">102.95 / 105.30</td>
+              <td class="num">9,751</td>
+            </tr>
+            <tr>
+              <td class="num">80.00 MHz</td>
+              <td><code>0x00400500</code></td>
+              <td class="num win">88.80%</td>
+              <td class="num win">79.70%</td>
+              <td class="num">85.83 / 88.01</td>
+              <td class="num">11,701</td>
+            </tr>
+            <tr>
+              <td class="num">100.00 MHz</td>
+              <td><code>0x00400400</code></td>
+              <td class="num dim">84.50% (OC)</td>
+              <td class="num win">79.70%</td>
+              <td class="num">68.70 / 70.81</td>
+              <td class="num">14,626</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-note" style="margin-top:12px">
+        Baselines (b=1 / b=32): Host CPU 1T <code>FP32 28.83 / 91.11 &micro;s</code>, <code>BF16 61.90 / 124.76 &micro;s</code> &middot;
+        BC-250 GPU <code>FP32 307.94 / 304.20 &micro;s</code>, <code>BF16 311.27 / 301.76 &micro;s</code>.
+      </div>
+      <div class="chart-note">
+        Pipeline: <code>qX+qPos &rarr; Q/K/V &rarr; Q&middot;K<sup>T</sup> &rarr; exp-LUT softmax &rarr; P&middot;V &rarr; O-proj + pow2 res + ReLU &rarr; MeanPool &rarr; CLS &rarr; PH_ARG</code>.
+        <code>Fashion-MNIST</code> runs on the exact same bitstream with zero new P&amp;R.
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Live-Verified Model Zoo <small id="countLabel">Showing 20 of 20 models</small></h2>
+    <div class="controls">
+      <button class="btn active" data-filter="all" onclick="setFilter('all', this)">All (20)</button>
+      <button class="btn" data-filter="vit" onclick="setFilter('vit', this)">Vision Transformer</button>
+      <button class="btn" data-filter="cnn" onclick="setFilter('cnn', this)">CNN</button>
+      <button class="btn" data-filter="audio" onclick="setFilter('audio', this)">LSTM / Audio / DFN3</button>
+      <button class="btn" data-filter="mlp" onclick="setFilter('mlp', this)">BFP8 MLP</button>
+      <button class="btn" data-filter="fp" onclick="setFilter('fp', this)">Native BF16 / FP32</button>
+      <button class="btn" data-filter="train" onclick="setFilter('train', this)">On-FPGA Train</button>
+      <input class="search" id="searchInput" type="text" placeholder="Search model, dataset, overlay..." oninput="renderTable()" />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortBy('name')">Model &#8597;</th>
+            <th onclick="sortBy('group')">Type</th>
+            <th onclick="sortBy('overlay_id')">Overlay &#8597;</th>
+            <th class="num" onclick="sortBy('mhz')">MHz &#8597;</th>
+            <th class="num">Result / Ref</th>
+            <th class="num" onclick="sortBy('b1_k')">b=1 k / e2e (&micro;s) &#8597;</th>
+            <th class="num" onclick="sortBy('b32_k')">b=32 k / e2e (&micro;s) &#8597;</th>
+            <th class="num" onclick="sortBy('cpu')">CPU 1T &#8597;</th>
+            <th class="num" onclick="sortBy('gpu')">BC-250 &#8597;</th>
+          </tr>
+        </thead>
+        <tbody id="zooBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>12 Production Overlays <small>XC7Z010CLG400-1 &middot; iverilog lint 11/11</small></h2>
+    <div class="overlays">
+      <div class="ov"><div class="id">0xEBA200C1</div><div class="nm">BFP8 z1-2e2o MLP</div><div class="meta">91.20 MHz STA &middot; 100/133.33 MHz live &middot; MNIST &amp; UCI-HAR</div></div>
+      <div class="ov"><div class="id">0xEBA200C2</div><div class="nm">BFP8 Gray CNN</div><div class="meta">94.82 MHz STA &middot; 133.33 MHz live &middot; MNIST, Fashion, KWS, CIFAR-10</div></div>
+      <div class="ov"><div class="id">0xEBA200C3</div><div class="nm">BFP8 LSTM</div><div class="meta">103.64 MHz STA &middot; 100.00 MHz live &middot; MNIST, DFN3, UCI-HAR, KWS</div></div>
+      <div class="ov"><div class="id">0xEBA200C4</div><div class="nm">DFN3 ERB+GRU+Gain</div><div class="meta">88.24 MHz STA &middot; 35 DSP &middot; 16 RAMB18 &middot; 5,043&times; RT</div></div>
+      <div class="ov"><div class="id">0xEBA200C5</div><div class="nm">On-FPGA Trainer v4</div><div class="meta">77.76 MHz STA &middot; 52 DSP &middot; 32 RAMB18 &middot; 97.78% @ 80 MHz</div></div>
+      <div class="ov"><div class="id">0xEBA200C6</div><div class="nm">Native BF16 digits (p5)</div><div class="meta">72.84 MHz STA &middot; 8 DSP &middot; 16 RAMB18 &middot; 100.00 MHz live</div></div>
+      <div class="ov"><div class="id">0xEBA200C7</div><div class="nm">Native FP32 digits (p4)</div><div class="meta">80.52 MHz STA &middot; 16 DSP &middot; 8 RAMB18 &middot; 100.00 MHz live</div></div>
+      <div class="ov"><div class="id">0xEBA200C8</div><div class="nm">DFN3 ERB+GRU+DF5 FIR</div><div class="meta">52.77 MHz STA &middot; 35 DSP &middot; 16 RAMB18 &middot; 2,935&times; RT</div></div>
+      <div class="ov"><div class="id">0xEBA200C9</div><div class="nm">Native BF16 Full MNIST</div><div class="meta">72.24 MHz STA &middot; 8 DSP &middot; 33 RAMB36 &middot; 97.60% @ 80 MHz</div></div>
+      <div class="ov"><div class="id">0xEBA200CA</div><div class="nm">Native FP32 Full MNIST</div><div class="meta">77.98 MHz STA &middot; 16 DSP &middot; 34 RAMB36 &middot; 95.90% @ 80 MHz</div></div>
+      <div class="ov"><div class="id">0xEBA200CC</div><div class="nm">BFP8 3-ch RGB CNN</div><div class="meta">101.78 MHz STA &middot; 32 DSP &middot; 17 RAMB18+3 RAMB36 &middot; 54.70%</div></div>
+      <div class="ov"><div class="id">0xEBA200CD</div><div class="nm">BFP8 TinyViT Self-Attn</div><div class="meta">74.34 MHz STA &middot; 32 DSP &middot; 34 RAMB18 &middot; PH_ARG pipelined</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Repository: <code>openxc7-lab</code> &middot; Run any model: <code>python3 model_zoo/run.py --model &lt;name&gt;</code></span>
+    <span>Note: <code>speech_commands_kws_lstm</code> appears twice in raw <code>registry.json</code>; deduplicated to 20 unique models here.</span>
+  </footer>
+</div>
+
+<script>
+const MODELS = [
+  { name: "mnist_full_mlp", ds: "MNIST (784-in MLP)", group: "mlp", type: "BFP8 MLP", overlay_id: "0xEBA200C1", mhz: 133.33, result: "98.10% (98.20%@100)", ref: "98.20%", b1_k: 4.25, b1_e: 6.23, b32_k: 91.05, b32_e: 93.04, cpu: 11.3, gpu: 378.11 },
+  { name: "uci_har561_imu_mlp", ds: "UCI-HAR 561 IMU (6-class)", group: "mlp", type: "BFP8 MLP", overlay_id: "0xEBA200C1", mhz: 100.0, result: "95.00%", ref: "95.28%", b1_k: 14.05, b1_e: 16.12, b32_k: 318.94, b32_e: 321.0, cpu: 15.12, gpu: 198.14 },
+  { name: "mnist_tiny_cnn", ds: "MNIST (28x28 gray)", group: "cnn", type: "BFP8 CNN", overlay_id: "0xEBA200C2", mhz: 133.33, result: "97.50%", ref: "97.40%", b1_k: 25.13, b1_e: 27.08, b32_k: 587.56, b32_e: 589.55, cpu: 50.2, gpu: 187.0 },
+  { name: "fashion_mnist_tiny_cnn", ds: "Fashion-MNIST (28x28 gray)", group: "cnn", type: "BFP8 CNN", overlay_id: "0xEBA200C2", mhz: 133.33, result: "88.10%", ref: "87.90%", b1_k: 25.13, b1_e: 27.07, b32_k: 587.56, b32_e: 589.55, cpu: 50.2, gpu: 187.0 },
+  { name: "speech_commands_kws_cnn", ds: "Speech Commands mini (8-cls)", group: "cnn", type: "BFP8 CNN", overlay_id: "0xEBA200C2", mhz: 133.33, result: "65.60% (65.50%@100)", ref: "65.20%", b1_k: 25.13, b1_e: 27.08, b32_k: 587.56, b32_e: 589.48, cpu: 50.2, gpu: 187.0 },
+  { name: "cifar10_tiny_cnn_g28", ds: "CIFAR-10 (28x28 gray crop)", group: "cnn", type: "BFP8 CNN", overlay_id: "0xEBA200C2", mhz: 133.33, result: "47.60% (47.50%@100)", ref: "48.40%", b1_k: 25.13, b1_e: 27.08, b32_k: 587.56, b32_e: 589.51, cpu: 50.2, gpu: 187.0 },
+  { name: "cifar10_rgb_tiny_cnn", ds: "CIFAR-10 (28x28x3 RGB)", group: "cnn", type: "RGB CNN", overlay_id: "0xEBA200CC", mhz: 100.0, result: "54.70% (54.60%@133)", ref: "54.20%", b1_k: 62.84, b1_e: 64.96, b32_k: null, b32_e: null, b16_note: "724.49 / 726.53 (b=16)", cpu: null, gpu: null },
+  { name: "mnist_seq_lstm_qat", ds: "MNIST (T=28, F=28)", group: "audio", type: "LSTM", overlay_id: "0xEBA200C3", mhz: 100.0, result: "95.30%", ref: "97.70%", b1_k: 48.68, b1_e: 50.74, b32_k: 1540.4, b32_e: 1542.48, cpu: 47.4, gpu: 1213.3 },
+  { name: "dfn3_erb_audio_lstm", ds: "DFN3 ERB Proxy (T=28, F=28)", group: "audio", type: "LSTM", overlay_id: "0xEBA200C3", mhz: 100.0, result: "100.00%", ref: "100.00%", b1_k: 48.68, b1_e: 50.74, b32_k: 1540.4, b32_e: 1542.47, cpu: 47.4, gpu: 1213.3 },
+  { name: "uci_har_raw_imu_lstm", ds: "UCI-HAR Raw IMU (9-ch, T=28)", group: "audio", type: "LSTM", overlay_id: "0xEBA200C3", mhz: 100.0, result: "44.90%", ref: "42.40%", b1_k: 48.68, b1_e: 50.74, b32_k: null, b32_e: null, cpu: 42.44, gpu: 1197.71 },
+  { name: "speech_commands_kws_lstm", ds: "Speech Commands mini (8-cls)", group: "audio", type: "LSTM", overlay_id: "0xEBA200C3", mhz: 100.0, result: "69.00%", ref: "71.90%", b1_k: 48.68, b1_e: 50.74, b32_k: 1540.4, b32_e: 1542.47, cpu: 47.4, gpu: 1213.3 },
+  { name: "deepfilternet3_erb_gru", ds: "48kHz ERB-32 (T=32, B=32)", group: "audio", type: "GRU+Gain", overlay_id: "0xEBA200C4", mhz: 100.0, result: "+7.31 dB SNR", ref: "4.10->11.42 dB", b1_k: 63.46, b1_e: 65.55, b32_k: null, b32_e: null, b16_note: "1.98 us/frm (5,043x RT)", cpu: 224.7, gpu: 1317.4 },
+  { name: "deepfilternet3_erb_gru_df5", ds: "48kHz ERB-32 + 5-tap DF5 FIR", group: "audio", type: "GRU+DF5", overlay_id: "0xEBA200C8", mhz: 66.67, result: "+6.74 dB SNR", ref: "4.10->10.85 dB", b1_k: 109.01, b1_e: 111.35, b32_k: null, b32_e: null, b16_note: "3.41 us/frm (2,935x RT)", cpu: 224.7, gpu: 1317.4 },
+  { name: "digits_onfpga_train_mlp", ds: "sklearn 8x8 (20 ep FWD+BWD+SGD)", group: "train", type: "Train Q8.8", overlay_id: "0xEBA200C5", mhz: 80.0, result: "8.89->97.78%", ref: "97.22% ep20", b1_k: 2.71, b1_e: null, b32_k: null, b32_e: null, b16_note: "77.97 / 95.62 ms (20ep)", cpu: null, gpu: null },
+  { name: "digits_native_bf16_mlp", ds: "sklearn 8x8 (64->32->16->10)", group: "fp", type: "BF16", overlay_id: "0xEBA200C6", mhz: 100.0, result: "95.28%", ref: "96.39%", b1_k: 3.47, b1_e: 5.56, b32_k: 72.92, b32_e: 75.04, cpu: 11.91, gpu: 104.98 },
+  { name: "digits_native_fp32_mlp", ds: "sklearn 8x8 (64->32->16->10)", group: "fp", type: "FP32", overlay_id: "0xEBA200C7", mhz: 100.0, result: "95.28%", ref: "96.39%", b1_k: 4.87, b1_e: 6.98, b32_k: 122.67, b32_e: 124.78, cpu: 11.91, gpu: 104.98 },
+  { name: "mnist_full_bf16_mlp", ds: "MNIST (784->64->32->10)", group: "fp", type: "BF16", overlay_id: "0xEBA200C9", mhz: 80.0, result: "97.60%", ref: "97.60%", b1_k: 54.55, b1_e: 56.79, b32_k: 1350.35, b32_e: 1352.53, cpu: null, gpu: 378.11 },
+  { name: "mnist_full_fp32_mlp", ds: "MNIST (784->32->16->10)", group: "fp", type: "FP32", overlay_id: "0xEBA200CA", mhz: 80.0, result: "95.90%", ref: "96.60%", b1_k: 51.04, b1_e: 53.24, b32_k: null, b32_e: null, b16_note: "662.29 / 664.45 (b=16)", cpu: null, gpu: null },
+  { name: "mnist_tiny_vit", ds: "MNIST (4x4 patches, T=16, D=32)", group: "vit", type: "ViT", overlay_id: "0xEBA200CD", mhz: 80.0, result: "88.80%", ref: "90.80%", b1_k: 85.83, b1_e: 88.01, b32_k: 2734.78, b32_e: 2737.0, cpu: 28.83, gpu: 311.27 },
+  { name: "fashion_mnist_tiny_vit", ds: "Fashion-MNIST (T=16, D=32)", group: "vit", type: "ViT", overlay_id: "0xEBA200CD", mhz: 100.0, result: "79.70%", ref: "81.20%", b1_k: 68.70, b1_e: 70.81, b32_k: 2187.86, b32_e: 2189.96, cpu: 28.83, gpu: 311.27 }
+];
+
+const CHART_ROWS = [
+  { label: "digits BF16", fpga: 3.47, cpu: 11.91, gpu: 104.98 },
+  { label: "digits FP32", fpga: 4.87, cpu: 11.91, gpu: 104.98 },
+  { label: "MNIST MLP", fpga: 4.25, cpu: 11.30, gpu: 378.11 },
+  { label: "UCI-HAR MLP", fpga: 14.05, cpu: 15.12, gpu: 198.14 },
+  { label: "MNIST CNN", fpga: 25.13, cpu: 50.20, gpu: 187.00 },
+  { label: "MNIST LSTM", fpga: 48.68, cpu: 47.40, gpu: 1213.30 },
+  { label: "DFN3 ERB+GRU", fpga: 63.46, cpu: 224.70, gpu: 1317.40 },
+  { label: "TinyViT Fashion", fpga: 68.70, cpu: 28.83, gpu: 311.27 },
+  { label: "TinyViT MNIST", fpga: 85.83, cpu: 28.83, gpu: 311.27 }
+];
+
+let curFilter = "all";
+let sortKey = "overlay_id";
+let sortAsc = true;
+let chartMode = "gpu";
+let logScale = true;
+
+function setFilter(f, btn) {
+  curFilter = f;
+  document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTable();
+}
+
+function sortBy(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else { sortKey = key; sortAsc = true; }
+  renderTable();
+}
+
+function renderTable() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  let rows = MODELS.filter(m => {
+    if (curFilter !== "all" && m.group !== curFilter) return false;
+    if (q && !`${m.name} ${m.ds} ${m.overlay_id} ${m.type}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  rows.sort((a, b) => {
+    const va = a[sortKey] ?? 1e18;
+    const vb = b[sortKey] ?? 1e18;
+    if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? va - vb : vb - va;
+  });
+  document.getElementById("countLabel").textContent = `Showing ${rows.length} of ${MODELS.length} models`;
+  const body = document.getElementById("zooBody");
+  body.innerHTML = rows.map(m => {
+    const b1Txt = m.b1_e != null ? `${m.b1_k.toFixed(2)} / ${m.b1_e.toFixed(2)}` : `${m.b1_k.toFixed(2)} /smp`;
+    const b32Txt = m.b32_k != null ? `${m.b32_k.toFixed(2)} / ${m.b32_e.toFixed(2)}` : (m.b16_note || "&mdash;");
+    const cpuTxt = m.cpu != null
+      ? `${m.cpu.toFixed(2)}${m.b1_k < m.cpu && m.group !== "train" ? ` <span class="win">(${(m.cpu/m.b1_k).toFixed(1)}x)</span>` : ""}`
+      : "&mdash;";
+    const gpuTxt = m.gpu != null
+      ? `${m.gpu.toFixed(2)}${m.b1_k < m.gpu && m.group !== "train" ? ` <span class="win">(${(m.gpu/m.b1_k).toFixed(1)}x)</span>` : ""}`
+      : "&mdash;";
+    return `<tr>
+      <td><div class="model-name">${m.name}</div><div class="model-sub">${m.ds}</div></td>
+      <td><span class="badge ${m.group}">${m.type}</span></td>
+      <td><code>${m.overlay_id}</code></td>
+      <td class="num">${m.mhz.toFixed(m.mhz % 1 ? 2 : 0)}</td>
+      <td class="num"><strong>${m.result}</strong><div class="model-sub">ref ${m.ref}</div></td>
+      <td class="num">${b1Txt}</td>
+      <td class="num dim">${b32Txt}</td>
+      <td class="num">${cpuTxt}</td>
+      <td class="num">${gpuTxt}</td>
+    </tr>`;
+  }).join("");
+}
+
+function setChartMode(mode) {
+  chartMode = mode;
+  document.getElementById("btnVsGpu").classList.toggle("active", mode === "gpu");
+  document.getElementById("btnVsCpu").classList.toggle("active", mode === "cpu");
+  document.getElementById("cmpDot").style.background = mode === "gpu" ? "var(--purple)" : "var(--accent)";
+  document.getElementById("cmpLabel").textContent = mode === "gpu" ? "BC-250 ROCm GPU (BF16)" : "Host CPU 1T (FP32)";
+  document.getElementById("chartSub").textContent = mode === "gpu"
+    ? "EBAZ4205 kernel vs AMD BC-250 ROCm GPU (BF16)"
+    : "EBAZ4205 kernel vs Host CPU 1T (FP32)";
+  renderChart();
+}
+
+function toggleScale() {
+  logScale = !logScale;
+  document.getElementById("btnLog").classList.toggle("active", logScale);
+  document.getElementById("btnLog").textContent = logScale ? "Log Scale" : "Linear Scale";
+  renderChart();
+}
+
+function renderChart() {
+  const W = 680, padL = 118, padR = 80, barArea = W - padL - padR;
+  const rowH = 38, H = CHART_ROWS.length * rowH + 18;
+  const cmpKey = chartMode;
+  const cmpColor = chartMode === "gpu" ? "#a78bfa" : "#38bdf8";
+  const maxVal = Math.max(...CHART_ROWS.map(r => Math.max(r.fpga, r[cmpKey])));
+  const xPos = v => {
+    if (logScale) {
+      const lo = Math.log10(2), hi = Math.log10(maxVal * 1.15);
+      return Math.max(4, ((Math.log10(Math.max(2, v)) - lo) / (hi - lo)) * barArea);
+    }
+    return Math.max(4, (v / maxVal) * barArea);
+  };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Latency bar chart">`;
+  CHART_ROWS.forEach((r, i) => {
+    const y = 10 + i * rowH;
+    const wf = xPos(r.fpga), wc = xPos(r[cmpKey]);
+    const ratio = r[cmpKey] / r.fpga;
+    const badge = ratio >= 1.0 ? `${ratio.toFixed(1)}x faster` : `${(1/ratio).toFixed(1)}x slower`;
+    const bColor = ratio >= 1.0 ? "#34d399" : "#8b9bb4";
+    svg += `<text x="${padL - 8}" y="${y + 17}" text-anchor="end" fill="#cbd5e1" font-size="11.5" font-family="ui-monospace, monospace">${r.label}</text>`;
+    svg += `<rect x="${padL}" y="${y + 3}" width="${wf.toFixed(1)}" height="11" rx="3" fill="#34d399" />`;
+    svg += `<rect x="${padL}" y="${y + 16}" width="${wc.toFixed(1)}" height="11" rx="3" fill="${cmpColor}" opacity="0.88" />`;
+    svg += `<text x="${padL + Math.max(wf, wc) + 6}" y="${y + 18}" fill="${bColor}" font-size="10.5" font-family="ui-monospace, monospace">${badge}</text>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("chartBox").innerHTML = svg;
+}
+
+renderChart();
+renderTable();
+</script>
+</body>
+</html>

@@ -28,6 +28,8 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `mnist_full_fp32_mlp` | Full `MNIST` `FP32` (`784→32→16→10`) | `0xEBA200CA` | `80.00` (`77.98` STA) | **`95.90%` / `96.60%`** | **`51.04` / `53.24`** | `662.29` / `664.45` (`b=16`) | — | — |
 | `mnist_tiny_vit` | Vision Transformer (`T=16, D=32`, `Q/K/V` + softmax + `PV` + `O` + res) | `0xEBA200CD` | `80.00` (`74.34` STA) | **`88.80%` / `90.80%`** | **`85.83` / `88.01`** (`68.70` / `70.79` @ `100`) | **`2,734.78` / `2,737.00`** | `28.83` | `311.27` |
 | `fashion_mnist_tiny_vit` | Apparel ViT (`T=16, D=32`, shared `0xEBA200CD`) | `0xEBA200CD` | `100.00` (`74.34` STA) | **`79.70%` / `81.20%`** | **`68.70` / `70.81`** (`85.83` / `88.04` @ `80`) | **`2,187.86` / `2,189.96`** | `28.83` | `311.27` |
+| `mnist_tiny_vit_ffn` | ViT Encoder (`Attn + FFN 32→64→32`, `PH_POST`) | `0xEBA200CE` | `66.67` (`61.97` STA) | **`92.90%` / `95.40%`** (`91.60%` @ `80`) | **`198.85` / `201.16`** (`165.74` / `167.96` @ `80`) | **`6,350.02` / `6,352.73`** | — | — |
+| `fashion_mnist_tiny_vit_ffn` | Apparel ViT Encoder (`Attn + FFN`, shared `0xEBA200CE`) | `0xEBA200CE` | `80.00` (`61.97` STA) | **`84.00%` / `86.00%`** | **`165.74` / `167.95`** (`198.86` / `201.28` @ `66.67`) | **`5,291.98` / `5,294.23`** | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)

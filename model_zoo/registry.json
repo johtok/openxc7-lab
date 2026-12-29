@@ -433,6 +433,42 @@
       "cpu_1t_bf16_b1_us": 61.9,
       "bc250_fp32_b1_us": 307.94,
       "bc250_bf16_b1_us": 311.27
+    },
+    {
+      "name": "mnist_tiny_vit_ffn",
+      "category": "Vision Transformer Encoder Block (Attn + FFN 32->64->32)",
+      "dataset": "MNIST (4x4 patches of 7x7 -> D=32, H=64, 10-class)",
+      "overlay_id": "0xEBA200CE",
+      "overlay": "ebaz_hp01_bfp8_vit_ffn_dsp32 (PH_POST serialized, 61.97 MHz STA, 7,787 LUTs, 32 DSP, 34 RAMB18E1, 235.0s P&R seed=5)",
+      "precision": "BFP8 (exact integer exp-LUT softmax + 2x pow2 residual)",
+      "status": "verified_live",
+      "max_exact_mhz": 66.67,
+      "high_clock_mhz": 80.0,
+      "accuracy_pct": 92.9,
+      "high_clock_accuracy_pct": 91.6,
+      "fp32_ref_pct": 95.4,
+      "avg_cyc": 13229.9,
+      "b1_kernel_us": 198.85,
+      "b1_e2e_us": 201.16,
+      "b32_kernel_us": 6350.02,
+      "b32_e2e_us": 6352.73
+    },
+    {
+      "name": "fashion_mnist_tiny_vit_ffn",
+      "category": "Vision Transformer Encoder Block (Attn + FFN 32->64->32)",
+      "dataset": "Fashion-MNIST (4x4 patches of 7x7 -> D=32, H=64, 10-class)",
+      "overlay_id": "0xEBA200CE",
+      "overlay": "ebaz_hp01_bfp8_vit_ffn_dsp32 (shared bitstream, zero new P&R)",
+      "precision": "BFP8 (exact integer exp-LUT softmax + 2x pow2 residual)",
+      "status": "verified_live",
+      "max_exact_mhz": 80.0,
+      "accuracy_pct": 84.0,
+      "fp32_ref_pct": 86.0,
+      "avg_cyc": 13230.0,
+      "b1_kernel_us": 165.74,
+      "b1_e2e_us": 167.95,
+      "b32_kernel_us": 5291.98,
+      "b32_e2e_us": 5294.23
     }
   ]
 }
