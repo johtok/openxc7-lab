@@ -32,6 +32,8 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `fashion_mnist_tiny_vit_ffn` | Apparel ViT Encoder (`Attn + FFN`, shared `0xEBA200CE`) | `0xEBA200CE` | `80.00` (`61.97` STA) | **`84.00%` / `86.00%`** | **`165.74` / `167.95`** (`198.86` / `201.28` @ `66.67`) | **`5,291.98` / `5,294.23`** | — | — |
 | `mnist_onfpga_train_amaranth` | Amaranth `TrainOp` (`784→32→10` `FWD+BWD+SGD`) | `0xEBA200CF` | `80.00` (`72.51` STA) | **`10.90% → 86.80%`** (5 ep) | `318.3` inf (`928 smp/s` trn) | `4.79 s / 5.39 s` (ep) | — | — |
 | `fashion_mnist_onfpga_train_amaranth` | Amaranth `TrainOp` (Fashion, shared `0xEBA200CF`) | `0xEBA200CF` | `80.00` (`72.51` STA) | **`10.70% → 61.80%`** (5 ep) | `318.3` inf (`928 smp/s` trn) | `4.79 s / 5.39 s` (ep) | — | — |
+| `mnist_onfpga_train16_amaranth` | Amaranth 16-lane TDP `TrainOp` (`x4` GP0) | `0xEBA200D0` | `66.67` (`79.85` STA) | **`9.70% → 84.60%`** (5 ep) | **`28.7` inf (`9,898 smp/s` e2e)** | **`335.6 / 505.1 ms`** (`14.3×` k!) | — | — |
+| `fashion_mnist_onfpga_train16_amaranth` | Amaranth 16-lane TDP (Fashion, shared `0xEBA200D0`) | `0xEBA200D0` | `66.67` (`79.85` STA) | **`10.70% → 53.00%`** (5 ep) | **`28.7` inf (`9,873 smp/s` e2e)** | **`335.6 / 506.4 ms`** | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)

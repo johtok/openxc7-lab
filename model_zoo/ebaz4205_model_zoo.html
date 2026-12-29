@@ -157,7 +157,7 @@
     </div>
     <div class="pill-row">
       <span class="chip live">&#9679; LIVE SILICON VERIFIED</span>
-      <span class="chip">HEAD + 0xEBA200CF</span>
+      <span class="chip">HEAD + 0xEBA200D0</span>
       <span class="chip">SLCR 0xF8000170 Verified</span>
       <span class="chip">12/12 iverilog Lint</span>
     </div>
@@ -166,8 +166,8 @@
   <section class="kpis">
     <div class="kpi green">
       <div class="label">Live-Verified Models</div>
-      <div class="val">24 / 24</div>
-      <div class="sub">Unique models across 14 overlays (<code>0xEBA200C1</code>&ndash;<code>CF</code>)</div>
+      <div class="val">26 / 26</div>
+      <div class="sub">Unique models across 15 overlays (<code>0xEBA200C1</code>&ndash;<code>D0</code>)</div>
     </div>
     <div class="kpi">
       <div class="label">TinyViT STA Boost</div>
@@ -284,9 +284,9 @@
   </section>
 
   <section class="card">
-    <h2>Live-Verified Model Zoo <small id="countLabel">Showing 24 of 24 models</small></h2>
+    <h2>Live-Verified Model Zoo <small id="countLabel">Showing 26 of 26 models</small></h2>
     <div class="controls">
-      <button class="btn active" data-filter="all" onclick="setFilter('all', this)">All (24)</button>
+      <button class="btn active" data-filter="all" onclick="setFilter('all', this)">All (26)</button>
       <button class="btn" data-filter="vit" onclick="setFilter('vit', this)">Vision Transformer</button>
       <button class="btn" data-filter="cnn" onclick="setFilter('cnn', this)">CNN</button>
       <button class="btn" data-filter="audio" onclick="setFilter('audio', this)">LSTM / Audio / DFN3</button>
@@ -316,7 +316,7 @@
   </section>
 
   <section class="card">
-    <h2>14 Production Overlays <small>XC7Z010CLG400-1 &middot; iverilog lint 12/12 &middot; Amaranth IR backend</small></h2>
+    <h2>15 Production Overlays <small>XC7Z010CLG400-1 &middot; iverilog lint 12/12 &middot; Amaranth IR backend</small></h2>
     <div class="overlays">
       <div class="ov"><div class="id">0xEBA200C1</div><div class="nm">BFP8 z1-2e2o MLP</div><div class="meta">91.20 MHz STA &middot; 100/133.33 MHz live &middot; MNIST &amp; UCI-HAR</div></div>
       <div class="ov"><div class="id">0xEBA200C2</div><div class="nm">BFP8 Gray CNN</div><div class="meta">94.82 MHz STA &middot; 133.33 MHz live &middot; MNIST, Fashion, KWS, CIFAR-10</div></div>
@@ -332,6 +332,7 @@
       <div class="ov"><div class="id">0xEBA200CD</div><div class="nm">BFP8 TinyViT Self-Attn</div><div class="meta">74.34 MHz STA &middot; 32 DSP &middot; 34 RAMB18 &middot; PH_ARG pipelined</div></div>
       <div class="ov"><div class="id">0xEBA200CE</div><div class="nm">BFP8 TinyViT+FFN Block</div><div class="meta">61.97 MHz STA &middot; 7,787 LUTs &middot; 32 DSP &middot; 92.90% MNIST / 84.00% Fashion</div></div>
       <div class="ov"><div class="id">0xEBA200CF</div><div class="nm">Amaranth MNIST Trainer</div><div class="meta">72.51 MHz STA &middot; 1,947 LUTs &middot; 5 DSP &middot; 27 RAMB18 &middot; 86.80% live!</div></div>
+      <div class="ov"><div class="id">0xEBA200D0</div><div class="nm">Amaranth 16-lane TDP Train</div><div class="meta">79.85 MHz STA &middot; 4,901 LUTs &middot; 51 DSP &middot; 14.3&times; faster (9,898 smp/s e2e)!</div></div>
     </div>
   </section>
 
@@ -366,7 +367,9 @@ const MODELS = [
   { name: "mnist_tiny_vit_ffn", ds: "MNIST (Attn + FFN 32->64->32)", group: "vit", type: "ViT+FFN", overlay_id: "0xEBA200CE", mhz: 66.67, result: "92.90%", ref: "95.40%", b1_k: 198.85, b1_e: 201.16, b32_k: 6350.02, b32_e: 6352.73, cpu: null, gpu: null },
   { name: "fashion_mnist_tiny_vit_ffn", ds: "Fashion-MNIST (Attn + FFN)", group: "vit", type: "ViT+FFN", overlay_id: "0xEBA200CE", mhz: 80.0, result: "84.00%", ref: "86.00%", b1_k: 165.74, b1_e: 167.95, b32_k: 5291.98, b32_e: 5294.23, cpu: null, gpu: null },
   { name: "mnist_onfpga_train_amaranth", ds: "MNIST 784->32->10 (5 ep Q8.8)", group: "train", type: "Train Am", overlay_id: "0xEBA200CF", mhz: 80.0, result: "10.90->86.80%", ref: "85.90% sim", b1_k: 318.3, b1_e: null, b32_k: null, b32_e: null, b16_note: "4.79/5.39 s/ep (928 smp/s)", cpu: null, gpu: null },
-  { name: "fashion_mnist_onfpga_train_amaranth", ds: "Fashion 784->32->10 (5 ep Q8.8)", group: "train", type: "Train Am", overlay_id: "0xEBA200CF", mhz: 80.0, result: "10.70->61.80%", ref: "shared bit", b1_k: 318.3, b1_e: null, b32_k: null, b32_e: null, b16_note: "4.79/5.39 s/ep (928 smp/s)", cpu: null, gpu: null }
+  { name: "fashion_mnist_onfpga_train_amaranth", ds: "Fashion 784->32->10 (5 ep Q8.8)", group: "train", type: "Train Am", overlay_id: "0xEBA200CF", mhz: 80.0, result: "10.70->61.80%", ref: "shared bit", b1_k: 318.3, b1_e: null, b32_k: null, b32_e: null, b16_note: "4.79/5.39 s/ep (928 smp/s)", cpu: null, gpu: null },
+  { name: "mnist_onfpga_train16_amaranth", ds: "MNIST 784->32->10 (16L TDP)", group: "train", type: "Train 16L", overlay_id: "0xEBA200D0", mhz: 66.67, result: "9.70->84.60%", ref: "14.3x k!", b1_k: 28.7, b1_e: null, b32_k: null, b32_e: null, b16_note: "335.6/505.1 ms (9,898 smp/s)", cpu: null, gpu: null },
+  { name: "fashion_mnist_onfpga_train16_amaranth", ds: "Fashion 784->32->10 (16L TDP)", group: "train", type: "Train 16L", overlay_id: "0xEBA200D0", mhz: 66.67, result: "10.70->53.00%", ref: "shared bit", b1_k: 28.7, b1_e: null, b32_k: null, b32_e: null, b16_note: "335.6/506.4 ms (9,873 smp/s)", cpu: null, gpu: null }
 ];
 
 const CHART_ROWS = [
