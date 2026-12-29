@@ -37,6 +37,8 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `mnist_onfpga_train16_v2_dma` | Amaranth 16-lane v2 (`HP1` DMA + 2-stage pipe) | `0xEBA200D1` | `66.67` (`87.94` STA) | **`9.70% → 84.60%`** (5 ep) | **`30.2` inf (`15,167 smp/s` e2e)** | **`320.2 / 329.7 ms`** (**`16.3×` e2e!**) | — | — |
 | `fashion_mnist_onfpga_train16_v2_dma` | Amaranth 16-lane v2 (Fashion, auto-reset `b1/b2`) | `0xEBA200D1` | `66.67` (`87.94` STA) | **`10.70% → 53.00%`** (5 ep) | **`30.2` inf (`15,165 smp/s` e2e)** | **`320.2 / 329.8 ms`** (`2.9%` DMA) | — | — |
 | `mnist_onfpga_train16_v3_pipe` | Amaranth 16-lane v3 (`flush_p` + `b2_cur` + `35 DSP`) | `0xEBA200D2` | `66.67` (`101.74` STA) | **`9.70% → 84.60%`** (5 ep; `76.5%` @ `80` OC) | **`30.7` inf (`14,808 smp/s` e2e)** | **`328.1 / 337.7 ms`** (`-16 DSP`, `80s` P&R) | — | — |
+| `mnist_784_256_10_ddr_train` | DDR3-streamed `784→256→10` (`397 KB > 270 KB` BRAM!) | `0xEBA200D3` | **`80.00`** (`110.91` STA) | **`10.40% → 84.30%`** (3 ep, exact!) | `1,477` inf (`237.0 smp/s` e2e) | **`21.06 / 21.10 s`** (**`272.2 MB/s` DDR3**) | — | — |
+| `mnist_784_128_10_ddr_train` | DDR3-streamed `784→128→10` (`198.5 KB`, shared `D3`) | `0xEBA200D3` | **`80.00`** (`110.91` STA) | **`15.80% → 86.00%`** (ep 1) | `739.5` inf (`472.9 smp/s` e2e) | **`10.53 / 10.57 s`** (**`271.6 MB/s` DDR3**) | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)

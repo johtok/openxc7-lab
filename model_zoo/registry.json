@@ -603,6 +603,46 @@
       "total_5ep_kernel_ms": 1640.6,
       "total_5ep_e2e_ms": 1852.9,
       "oc_80mhz_note": "init=97/1000 exact, ep1..5=76.4/80.1/82.5/80.1/76.5% @ 17,671 smp/s e2e; Fashion init=107/1000 & ep1=27.8% exact, ep5=57.3%"
+    },
+    {
+      "name": "mnist_784_256_10_ddr_train",
+      "category": "Autonomous DDR3-Weight-Streaming Training (breaks 270 KB BRAM limit!)",
+      "dataset": "MNIST (784->256->10, 397.0 KB Q8.8 = 1.47x ALL chip BRAM, 5,000 train / 1,000 test, 3 ep)",
+      "overlay_id": "0xEBA200D3",
+      "overlay": "ebaz_hp01_am_train_ddr (Amaranth HDL, 110.91 MHz STA, 9,057 SLICE_LUTX, 35 DSP, 19 RAMB18 (0 RAMB36!), 130.0s P&R seed=5)",
+      "precision": "Q8.8 master (DDR3 tiled) / INT8 MAC",
+      "status": "verified_live",
+      "max_exact_mhz": 80.0,
+      "init_accuracy_pct": 10.4,
+      "accuracy_pct": 84.3,
+      "ep1_accuracy_pct": 80.7,
+      "train_samples_per_sec": 237.0,
+      "ddr_bw_mb_s": 272.2,
+      "inf_cyc": 118173,
+      "b1_kernel_us": 1477.16,
+      "ep_kernel_ms": 21055.1,
+      "ep_e2e_ms": 21096.8,
+      "host_overhead_pct": 0.2
+    },
+    {
+      "name": "mnist_784_128_10_ddr_train",
+      "category": "Autonomous DDR3-Weight-Streaming Training (runtime n_grp, shared bitstream)",
+      "dataset": "MNIST (784->128->10, 198.5 KB Q8.8, 5,000 train / 1,000 test, 3 ep)",
+      "overlay_id": "0xEBA200D3",
+      "overlay": "ebaz_hp01_am_train_ddr (shared bitstream, zero re-synthesis)",
+      "precision": "Q8.8 master (DDR3 tiled) / INT8 MAC",
+      "status": "verified_live",
+      "max_exact_mhz": 80.0,
+      "init_accuracy_pct": 15.8,
+      "accuracy_pct": 86.0,
+      "ep1_accuracy_pct": 86.0,
+      "train_samples_per_sec": 472.9,
+      "ddr_bw_mb_s": 271.6,
+      "inf_cyc": 59162,
+      "b1_kernel_us": 739.52,
+      "ep_kernel_ms": 10530.5,
+      "ep_e2e_ms": 10572.2,
+      "host_overhead_pct": 0.39
     }
   ]
 }
