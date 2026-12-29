@@ -83,7 +83,13 @@ TARGETS = {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_vit_dsp32/top.bin",
         "runner": "/tmp/bfp8_vit_runner",
         "model": "/tmp/bfp8_tiny_vit.ebfp8vit",
-        "mhz": 66.67,
+        "mhz": 80.0,
+    },
+    "fashion_mnist_tiny_vit": {
+        "bin": "artifacts/shells/ebaz_hp01_bfp8_vit_dsp32/top.bin",
+        "runner": "/tmp/bfp8_vit_runner",
+        "model": "/tmp/bfp8_fashion_tiny_vit.ebfp8vit",
+        "mhz": 100.0,
     },
     "digits_onfpga_train_mlp": {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v4/top.bin",

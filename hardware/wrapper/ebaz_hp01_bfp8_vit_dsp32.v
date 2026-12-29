@@ -280,6 +280,8 @@ module ebaz_hp01_bfp8_vit_dsp32 (
     reg        div_busy = 1'b0;
 
     // Classifier result
+    reg signed [23:0] cls_logits [0:9];
+    reg [3:0]  arg_i = 4'd0;
     reg signed [23:0] max_logit = 24'sd0;
     reg [3:0]  pred_cls = 4'd0;
 
@@ -316,8 +318,9 @@ module ebaz_hp01_bfp8_vit_dsp32 (
                PH_CTX    = 4'd10,
                PH_O      = 4'd11,
                PH_CLS    = 4'd12,
-               PH_OUT    = 4'd13,
-               PH_WAIT   = 4'd14;
+               PH_ARG    = 4'd13,
+               PH_OUT    = 4'd14,
+               PH_WAIT   = 4'd15;
     reg [3:0]  ph=PH_IDLE, next_ph=PH_IDLE;
     reg [3:0]  t_idx=0;   // 0..15 token index
     reg [1:0]  grp=0;
@@ -457,7 +460,8 @@ module ebaz_hp01_bfp8_vit_dsp32 (
             g_d1<=0; g_d2<=0; g_d3<=0; g_d4<=0; g_d5<=0;
             t_d1<=0; t_d2<=0; t_d3<=0; t_d4<=0; t_d5<=0;
             e_d1<=0; e_d2<=0; e_d3<=0; e_d4<=0; e_d5<=0;
-            pq_v<=0; max_logit<=0; pred_cls<=0;
+            pq_v<=0; arg_i<=0; max_logit<=0; pred_cls<=0;
+            for (i=0; i<10; i=i+1) cls_logits[i]<=0;
             for (i=0; i<16; i=i+1) begin acc[i]<=0; s_row[i]<=0; e_row[i]<=0; k_tmp[i]<=0; v_wdata[i]<=0; end
             for (i=0; i<32; i=i+1) ym_sum[i]<=0;
             for (i=0; i<8; i=i+1)  begin q_sm[i]<=0; c_sm[i]<=0; ym_sm[i]<=0; xp_row[i]<=0; end
@@ -699,9 +703,24 @@ module ebaz_hp01_bfp8_vit_dsp32 (
                     PH_CLS: begin
                         v_d1<=1; p_d1<=PH_CLS; g_d1<=0; t_d1<=0; e_d1<=is_last_kt;
                         if (kt == 3'd7) begin
-                            kt <= 3'd0;
-                            gap <= 4'd7; next_ph <= PH_OUT; ph <= PH_WAIT;
+                            kt <= 3'd0; arg_i <= 4'd0;
+                            gap <= 4'd7; next_ph <= PH_ARG; ph <= PH_WAIT;
                         end else kt <= kt + 3'd1;
+                    end
+
+                    // Serial 10-cycle argmax (breaks 9-deep 24b combinational compare chain!)
+                    PH_ARG: begin
+                        if (arg_i == 4'd0) begin
+                            max_logit <= cls_logits[0];
+                            pred_cls  <= 4'd0;
+                        end else if (cls_logits[arg_i] > max_logit) begin
+                            max_logit <= cls_logits[arg_i];
+                            pred_cls  <= arg_i;
+                        end
+                        if (arg_i == 4'd9) begin
+                            arg_i <= 4'd0;
+                            ph    <= PH_OUT;
+                        end else arg_i <= arg_i + 4'd1;
                     end
 
                     PH_OUT: begin
@@ -813,19 +832,9 @@ module ebaz_hp01_bfp8_vit_dsp32 (
                                 ym_sum[{pq_g[0], i[3:0]}] <= ym_sum[{pq_g[0], i[3:0]}] + {3'd0, yv};
                             end
                         end
-                        PH_CLS: begin : b_cls_arg
-                            reg signed [23:0] best;
-                            reg [3:0] bidx;
-                            best = pq_val[0];
-                            bidx = 4'd0;
-                            for (i=1; i<10; i=i+1) begin
-                                if (pq_val[i] > best) begin
-                                    best = pq_val[i];
-                                    bidx = i[3:0];
-                                end
-                            end
-                            max_logit <= best;
-                            pred_cls  <= bidx;
+                        PH_CLS: begin
+                            for (i=0; i<10; i=i+1)
+                                cls_logits[i] <= pq_val[i];
                         end
                         default: ;
                     endcase
@@ -880,7 +889,7 @@ module ebaz_hp01_bfp8_vit_dsp32 (
                             imgs_done<=0; cyc<=0; ar_inf<=0; b_out<=0;
                             dm_pend<=0; img_ready<=0; x_wr_w<=0; x_dm_we<=0;
                             ph<=PH_IDLE; next_ph<=PH_IDLE; t_idx<=0; grp<=0; kt<=0; gap<=0;
-                            sm_i<=0; kst_i<=0; kst_g<=0; xpr_i<=0; xpr_v<=0;
+                            sm_i<=0; kst_i<=0; kst_g<=0; xpr_i<=0; xpr_v<=0; arg_i<=0;
                             wb_aw_pend<=0; wb_w_pend<=0; div_busy<=0;
                             v_d1<=0; v_d2<=0; v_d3<=0; v_d4<=0; v_d5<=0; pq_v<=0;
                             for (i=0; i<16; i=i+1) acc[i] <= 24'sd0;
