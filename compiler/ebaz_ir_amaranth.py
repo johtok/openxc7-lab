@@ -315,9 +315,12 @@ def emit_amaranth_trainer_rtlil(mod_name: str, op: TrainOp, out_path: Path) -> d
             # Clip helper for W >> 8 -> INT8
             w1_i8 = clip_i7(w1_q >> 8)
             w2_i8 = clip_i7(w2_q >> 8)
-            a1_s = acc + b1_arr[j]
+            acc_f1 = acc + w1_i8 * x_q
+            acc_f2 = acc + w2_i8 * h_arr[k - 1]
+            acc_bw = acc + w2_i8 * d2_arr[k - 1]
+            a1_s = acc_f1 + b1_arr[j]
             a1_sh = a1_s >> op.sh1
-            a2_s = acc + b2_arr[j]
+            a2_s = acc_f2 + b2_arr[j]
             a2_sh = a2_s >> op.sh2
             w2_new = clip_s16(w2_q - ((d2_arr[j] * h_arr[k]) >> op.lr2_sh))
             w1_new = clip_s16(w1_q - ((d1_arr[j] * x_q) >> op.lr1_sh))
@@ -333,9 +336,9 @@ def emit_amaranth_trainer_rtlil(mod_name: str, op: TrainOp, out_path: Path) -> d
                     with m.If(rd_val):
                         m.d.sync += acc.eq(acc + w1_i8 * x_q)
                     with m.If(k == n_in):
-                        # Flush last product done above; compute ReLU(a1)
+                        # Flush last product via acc_f1; compute ReLU(a1_s)
                         with m.If(a1_s > 0):
-                            m.d.sync += [h_pos[j].eq(1), h_arr[j].eq(127 if False else 0)]
+                            m.d.sync += h_pos[j].eq(1)
                             with m.If(a1_sh > 127):
                                 m.d.sync += h_arr[j].eq(127)
                             with m.Else():
@@ -387,7 +390,7 @@ def emit_amaranth_trainer_rtlil(mod_name: str, op: TrainOp, out_path: Path) -> d
                             m.d.sync += acc.eq(acc + w2_i8 * d2_arr[k - 1])
                         with m.If(k == n_out):
                             with m.If(h_pos[j]):
-                                m.d.sync += d1_arr[j].eq(clip_i7(acc >> op.sh_b))
+                                m.d.sync += d1_arr[j].eq(clip_i7(acc_bw >> op.sh_b))
                             with m.Else():
                                 m.d.sync += d1_arr[j].eq(0)
                             m.d.sync += [k.eq(0), acc.eq(0), rd_val.eq(0)]

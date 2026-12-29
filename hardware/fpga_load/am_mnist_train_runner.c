@@ -1,0 +1,107 @@
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+#include <time.h>
+#include <unistd.h>
+
+#define GP0_BASE 0x40000000UL
+#define GP0_SIZE 0x1000UL
+#define EXPECT_ID 0xEBA200CFU
+#define N_IN 784
+#define N_HID 32
+#define N_OUT 10
+
+static inline double now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e3 + ts.tv_nsec * 1e-6;
+}
+
+static uint32_t run_one(volatile uint32_t *gp0, const uint8_t *x, uint8_t label, int train_en, uint32_t *out_cyc) {
+    gp0[0x04 / 4] = 0;
+    for (int i = 0; i < N_IN; i++) gp0[0x08 / 4] = x[i];
+    gp0[0x0C / 4] = ((uint32_t)label << 8) | (train_en ? 2U : 0U) | 1U;
+    uint32_t st = 0;
+    for (int spin = 0; spin < 20000000; spin++) {
+        st = gp0[0x10 / 4];
+        if (st & 1) break;
+    }
+    *out_cyc = gp0[0x14 / 4];
+    return (st >> 1) & 0xF;
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) { fprintf(stderr, "Usage: %s <mnist_train_am.bin> [fclk_mhz] [epochs]\n", argv[0]); return 1; }
+    double fclk_mhz = (argc >= 3) ? atof(argv[2]) : 50.0;
+    int epochs = (argc >= 4) ? atoi(argv[3]) : 3;
+
+    FILE *f = fopen(argv[1], "rb");
+    if (!f) { perror("fopen"); return 1; }
+    char magic[8];
+    uint32_t hdr[2];
+    if (fread(magic, 1, 8, f) != 8 || memcmp(magic, "EBAZAMTR", 8) != 0 || fread(hdr, 4, 2, f) != 2) {
+        fprintf(stderr, "bad header\n"); return 1;
+    }
+    uint32_t n_tr = hdr[0], n_te = hdr[1];
+    int16_t *w1 = malloc((size_t)N_HID * N_IN * 2);
+    int16_t *w2 = malloc((size_t)N_OUT * N_HID * 2);
+    uint8_t *x_tr = malloc((size_t)n_tr * N_IN);
+    uint8_t *y_tr = malloc(n_tr);
+    uint8_t *x_te = malloc((size_t)n_te * N_IN);
+    uint8_t *y_te = malloc(n_te);
+    if (!w1 || !w2 || !x_tr || !y_tr || !x_te || !y_te ||
+        fread(w1, 2, N_HID * N_IN, f) != N_HID * N_IN ||
+        fread(w2, 2, N_OUT * N_HID, f) != N_OUT * N_HID ||
+        fread(x_tr, 1, (size_t)n_tr * N_IN, f) != (size_t)n_tr * N_IN ||
+        fread(y_tr, 1, n_tr, f) != n_tr ||
+        fread(x_te, 1, (size_t)n_te * N_IN, f) != (size_t)n_te * N_IN ||
+        fread(y_te, 1, n_te, f) != n_te) {
+        fprintf(stderr, "short read\n"); return 1;
+    }
+    fclose(f);
+
+    int mfd = open("/dev/mem", O_RDWR | O_SYNC);
+    volatile uint32_t *gp0 = mmap(NULL, GP0_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, mfd, GP0_BASE);
+    if (gp0[0] != EXPECT_ID) { fprintf(stderr, "ID mismatch: 0x%08X != 0x%08X\n", gp0[0], EXPECT_ID); return 1; }
+
+    // Load initial Q8.8 weights
+    gp0[0x18 / 4] = 0;
+    for (int i = 0; i < N_HID * N_IN; i++) gp0[0x1C / 4] = (uint16_t)w1[i];
+    gp0[0x20 / 4] = 0;
+    for (int i = 0; i < N_OUT * N_HID; i++) gp0[0x24 / 4] = (uint16_t)w2[i];
+
+    // Eval init
+    uint32_t cyc = 0, ok = 0;
+    for (uint32_t i = 0; i < n_te; i++)
+        if (run_one(gp0, x_te + (size_t)i * N_IN, 0, 0, &cyc) == y_te[i]) ok++;
+    printf("ID=0x%08X fclk=%.2fMHz n_tr=%u n_te=%u init_acc=%u/%u (%.2f%%) inf_cyc=%u (%.1f us/img)\n",
+           gp0[0], fclk_mhz, n_tr, n_te, ok, n_te, 100.0 * ok / n_te, cyc, cyc / fclk_mhz);
+
+    // Autonomous on-FPGA training epochs
+    double t_all = now_ms();
+    uint64_t tot_cyc = 0;
+    for (int ep = 1; ep <= epochs; ep++) {
+        double t0 = now_ms();
+        uint64_t ep_cyc = 0;
+        for (uint32_t i = 0; i < n_tr; i++) {
+            run_one(gp0, x_tr + (size_t)i * N_IN, y_tr[i], 1, &cyc);
+            ep_cyc += cyc;
+        }
+        double dt_ms = now_ms() - t0;
+        tot_cyc += ep_cyc;
+        ok = 0;
+        for (uint32_t i = 0; i < n_te; i++)
+            if (run_one(gp0, x_te + (size_t)i * N_IN, 0, 0, &cyc) == y_te[i]) ok++;
+        printf("  ep %d: test_acc=%u/%u (%.2f%%)  ep_kernel=%.1f ms  ep_e2e=%.1f ms  (%.0f smp/s)\n",
+               ep, ok, n_te, 100.0 * ok / n_te,
+               (double)ep_cyc / (fclk_mhz * 1000.0), dt_ms, n_tr / (dt_ms * 1e-3));
+        fflush(stdout);
+    }
+    printf("DONE total_e2e=%.1f ms total_kernel=%.1f ms\n",
+           now_ms() - t_all, (double)tot_cyc / (fclk_mhz * 1000.0));
+    return 0;
+}

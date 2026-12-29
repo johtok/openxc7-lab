@@ -189,25 +189,6 @@
       "bc250_bf16_b1_us": 187.0
     },
     {
-      "name": "speech_commands_kws_lstm",
-      "category": "Audio Keyword Spotting (LSTM)",
-      "dataset": "Google Speech Commands mini (8 spoken classes, T=28, F=28)",
-      "overlay_id": "0xEBA200C3",
-      "overlay": "ebaz_hp01_bfp8_lstm_dsp32 (shared bitstream)",
-      "precision": "BFP8 (QAT pow2)",
-      "status": "verified_live",
-      "max_exact_mhz": 100.0,
-      "accuracy_pct": 69.0,
-      "fp32_ref_pct": 71.9,
-      "avg_cyc": 4812.9,
-      "b1_kernel_us": 48.68,
-      "b1_e2e_us": 50.74,
-      "b32_kernel_us": 1540.4,
-      "b32_e2e_us": 1542.47,
-      "cpu_1t_fp32_b1_us": 47.4,
-      "bc250_bf16_b1_us": 1213.3
-    },
-    {
       "name": "uci_har561_imu_mlp",
       "category": "Smartphone IMU Activity Recognition (6-class)",
       "dataset": "UCI-HAR (real 561-feature IMU dataset, padded 568)",
@@ -469,6 +450,46 @@
       "b1_e2e_us": 167.95,
       "b32_kernel_us": 5291.98,
       "b32_e2e_us": 5294.23
+    },
+    {
+      "name": "mnist_onfpga_train_amaranth",
+      "category": "Autonomous On-FPGA Training (Amaranth TrainOp, FWD+BWD+SGD)",
+      "dataset": "MNIST (784->32->10, 5,000 train / 1,000 test, 5 ep)",
+      "overlay_id": "0xEBA200CF",
+      "overlay": "ebaz_hp01_am_mnist_train (Amaranth HDL, 72.51 MHz STA, 1,947 LUTs, 5 DSP, 27 RAMB18, 45.0s P&R seed=4)",
+      "precision": "Q8.8 master / INT8 MAC",
+      "status": "verified_live",
+      "max_exact_mhz": 80.0,
+      "init_accuracy_pct": 10.9,
+      "accuracy_pct": 86.8,
+      "ep1_accuracy_pct": 83.7,
+      "train_samples_per_sec": 928,
+      "inf_cyc": 25464,
+      "b1_kernel_us": 318.3,
+      "ep_kernel_ms": 4789.4,
+      "ep_e2e_ms": 5385.5,
+      "total_5ep_kernel_ms": 23947.2,
+      "total_5ep_e2e_ms": 29117.6
+    },
+    {
+      "name": "fashion_mnist_onfpga_train_amaranth",
+      "category": "Autonomous On-FPGA Training (Amaranth TrainOp, FWD+BWD+SGD)",
+      "dataset": "Fashion-MNIST (784->32->10, 5,000 train / 1,000 test, 5 ep)",
+      "overlay_id": "0xEBA200CF",
+      "overlay": "ebaz_hp01_am_mnist_train (shared bitstream, zero new P&R)",
+      "precision": "Q8.8 master / INT8 MAC",
+      "status": "verified_live",
+      "max_exact_mhz": 80.0,
+      "init_accuracy_pct": 10.7,
+      "accuracy_pct": 61.8,
+      "ep1_accuracy_pct": 48.6,
+      "train_samples_per_sec": 928,
+      "inf_cyc": 25464,
+      "b1_kernel_us": 318.3,
+      "ep_kernel_ms": 4789.4,
+      "ep_e2e_ms": 5385.8,
+      "total_5ep_kernel_ms": 23947.2,
+      "total_5ep_e2e_ms": 29117.3
     }
   ]
 }
