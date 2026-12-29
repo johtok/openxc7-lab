@@ -1,0 +1,419 @@
+import "primitives/core.futil";
+import "primitives/binary_operators.futil";
+
+extern "/home/johtok/openxc7-lab/rtl/fp/bfp8_dot4x16_sm_dsp32.v" {
+  primitive bfp8_dot4x16_sm_dsp32(
+    @clk clk: 1, @reset rst: 1, en: 1,
+    w_sm: 512, x_mag: 28, x_sgn: 4
+  ) -> (
+    sum0: 18, sum1: 18, sum2: 18, sum3: 18,
+    sum4: 18, sum5: 18, sum6: 18, sum7: 18,
+    sum8: 18, sum9: 18, sum10: 18, sum11: 18,
+    sum12: 18, sum13: 18, sum14: 18, sum15: 18
+  );
+}
+
+component main(w_sm: 512, x_sm: 32, shift: 4) -> (w_addr: 4, x_addr: 3, y_out: 256) {
+  cells {
+    u_dot = bfp8_dot4x16_sm_dsp32();
+    grp = std_reg(1);
+    kt = std_reg(3);
+    add_k = std_add(3);
+    add_g = std_add(1);
+    wa_cat = std_cat(1, 3, 4);
+    ext_sh = std_pad(4, 24);
+    bs_xm0 = std_bit_slice(32, 0, 6, 7);
+    bs_xm1 = std_bit_slice(32, 8, 14, 7);
+    bs_xm2 = std_bit_slice(32, 16, 22, 7);
+    bs_xm3 = std_bit_slice(32, 24, 30, 7);
+    cm01 = std_cat(7, 7, 14);
+    cm23 = std_cat(7, 7, 14);
+    cm_all = std_cat(14, 14, 28);
+    bs_xs0 = std_bit_slice(32, 7, 7, 1);
+    bs_xs1 = std_bit_slice(32, 15, 15, 1);
+    bs_xs2 = std_bit_slice(32, 23, 23, 1);
+    bs_xs3 = std_bit_slice(32, 31, 31, 1);
+    cs01 = std_cat(1, 1, 2);
+    cs23 = std_cat(1, 1, 2);
+    cs_all = std_cat(2, 2, 4);
+    // SINGLE shared post-proc datapath + 256b shift-register y_out!
+    sr = std_srsh(24);
+    gt_pos = std_sgt(24);
+    lt_neg = std_slt(24);
+    sl = std_slice(24, 8);
+    y_sr = std_reg(256);
+    y_sl = std_slice(256, 248);
+    y_cat = std_cat(248, 8, 256);
+    acc0 = std_reg(24);
+    acc1 = std_reg(24);
+    acc2 = std_reg(24);
+    acc3 = std_reg(24);
+    acc4 = std_reg(24);
+    acc5 = std_reg(24);
+    acc6 = std_reg(24);
+    acc7 = std_reg(24);
+    acc8 = std_reg(24);
+    acc9 = std_reg(24);
+    acc10 = std_reg(24);
+    acc11 = std_reg(24);
+    acc12 = std_reg(24);
+    acc13 = std_reg(24);
+    acc14 = std_reg(24);
+    acc15 = std_reg(24);
+    acc_add0 = std_add(24); sext0 = std_signext(18, 24);
+    acc_add1 = std_add(24); sext1 = std_signext(18, 24);
+    acc_add2 = std_add(24); sext2 = std_signext(18, 24);
+    acc_add3 = std_add(24); sext3 = std_signext(18, 24);
+    acc_add4 = std_add(24); sext4 = std_signext(18, 24);
+    acc_add5 = std_add(24); sext5 = std_signext(18, 24);
+    acc_add6 = std_add(24); sext6 = std_signext(18, 24);
+    acc_add7 = std_add(24); sext7 = std_signext(18, 24);
+    acc_add8 = std_add(24); sext8 = std_signext(18, 24);
+    acc_add9 = std_add(24); sext9 = std_signext(18, 24);
+    acc_add10 = std_add(24); sext10 = std_signext(18, 24);
+    acc_add11 = std_add(24); sext11 = std_signext(18, 24);
+    acc_add12 = std_add(24); sext12 = std_signext(18, 24);
+    acc_add13 = std_add(24); sext13 = std_signext(18, 24);
+    acc_add14 = std_add(24); sext14 = std_signext(18, 24);
+    acc_add15 = std_add(24); sext15 = std_signext(18, 24);
+  }
+  wires {
+    bs_xm0.in = x_sm; bs_xm1.in = x_sm; bs_xm2.in = x_sm; bs_xm3.in = x_sm;
+    cm01.left = bs_xm1.out; cm01.right = bs_xm0.out;
+    cm23.left = bs_xm3.out; cm23.right = bs_xm2.out;
+    cm_all.left = cm23.out; cm_all.right = cm01.out;
+    bs_xs0.in = x_sm; bs_xs1.in = x_sm; bs_xs2.in = x_sm; bs_xs3.in = x_sm;
+    cs01.left = bs_xs1.out; cs01.right = bs_xs0.out;
+    cs23.left = bs_xs3.out; cs23.right = bs_xs2.out;
+    cs_all.left = cs23.out; cs_all.right = cs01.out;
+
+    u_dot.en = 1'd1;
+    u_dot.w_sm = w_sm;
+    u_dot.x_mag = cm_all.out;
+    u_dot.x_sgn = cs_all.out;
+    wa_cat.left = grp.out; wa_cat.right = kt.out;
+    w_addr = wa_cat.out;
+    x_addr = kt.out;
+    ext_sh.in = shift;
+    y_out = y_sr.out;
+
+    group init_outer {
+      grp.in = 1'd0; grp.write_en = 1'd1;
+      init_outer[done] = grp.done;
+    }
+    group init_inner {
+      kt.in = 3'd0; kt.write_en = 1'd1;
+      acc0.in = 24'd0; acc0.write_en = 1'd1;
+      acc1.in = 24'd0; acc1.write_en = 1'd1;
+      acc2.in = 24'd0; acc2.write_en = 1'd1;
+      acc3.in = 24'd0; acc3.write_en = 1'd1;
+      acc4.in = 24'd0; acc4.write_en = 1'd1;
+      acc5.in = 24'd0; acc5.write_en = 1'd1;
+      acc6.in = 24'd0; acc6.write_en = 1'd1;
+      acc7.in = 24'd0; acc7.write_en = 1'd1;
+      acc8.in = 24'd0; acc8.write_en = 1'd1;
+      acc9.in = 24'd0; acc9.write_en = 1'd1;
+      acc10.in = 24'd0; acc10.write_en = 1'd1;
+      acc11.in = 24'd0; acc11.write_en = 1'd1;
+      acc12.in = 24'd0; acc12.write_en = 1'd1;
+      acc13.in = 24'd0; acc13.write_en = 1'd1;
+      acc14.in = 24'd0; acc14.write_en = 1'd1;
+      acc15.in = 24'd0; acc15.write_en = 1'd1;
+      init_inner[done] = kt.done;
+    }
+    group step_dot {
+      sext0.in = u_dot.sum0; acc_add0.left = acc0.out; acc_add0.right = sext0.out; acc0.in = acc_add0.out; acc0.write_en = 1'd1;
+      sext1.in = u_dot.sum1; acc_add1.left = acc1.out; acc_add1.right = sext1.out; acc1.in = acc_add1.out; acc1.write_en = 1'd1;
+      sext2.in = u_dot.sum2; acc_add2.left = acc2.out; acc_add2.right = sext2.out; acc2.in = acc_add2.out; acc2.write_en = 1'd1;
+      sext3.in = u_dot.sum3; acc_add3.left = acc3.out; acc_add3.right = sext3.out; acc3.in = acc_add3.out; acc3.write_en = 1'd1;
+      sext4.in = u_dot.sum4; acc_add4.left = acc4.out; acc_add4.right = sext4.out; acc4.in = acc_add4.out; acc4.write_en = 1'd1;
+      sext5.in = u_dot.sum5; acc_add5.left = acc5.out; acc_add5.right = sext5.out; acc5.in = acc_add5.out; acc5.write_en = 1'd1;
+      sext6.in = u_dot.sum6; acc_add6.left = acc6.out; acc_add6.right = sext6.out; acc6.in = acc_add6.out; acc6.write_en = 1'd1;
+      sext7.in = u_dot.sum7; acc_add7.left = acc7.out; acc_add7.right = sext7.out; acc7.in = acc_add7.out; acc7.write_en = 1'd1;
+      sext8.in = u_dot.sum8; acc_add8.left = acc8.out; acc_add8.right = sext8.out; acc8.in = acc_add8.out; acc8.write_en = 1'd1;
+      sext9.in = u_dot.sum9; acc_add9.left = acc9.out; acc_add9.right = sext9.out; acc9.in = acc_add9.out; acc9.write_en = 1'd1;
+      sext10.in = u_dot.sum10; acc_add10.left = acc10.out; acc_add10.right = sext10.out; acc10.in = acc_add10.out; acc10.write_en = 1'd1;
+      sext11.in = u_dot.sum11; acc_add11.left = acc11.out; acc_add11.right = sext11.out; acc11.in = acc_add11.out; acc11.write_en = 1'd1;
+      sext12.in = u_dot.sum12; acc_add12.left = acc12.out; acc_add12.right = sext12.out; acc12.in = acc_add12.out; acc12.write_en = 1'd1;
+      sext13.in = u_dot.sum13; acc_add13.left = acc13.out; acc_add13.right = sext13.out; acc13.in = acc_add13.out; acc13.write_en = 1'd1;
+      sext14.in = u_dot.sum14; acc_add14.left = acc14.out; acc_add14.right = sext14.out; acc14.in = acc_add14.out; acc14.write_en = 1'd1;
+      sext15.in = u_dot.sum15; acc_add15.left = acc15.out; acc_add15.right = sext15.out; acc15.in = acc_add15.out; acc15.write_en = 1'd1;
+      add_k.left = kt.out; add_k.right = 3'd1; kt.in = add_k.out; kt.write_en = 1'd1;
+      step_dot[done] = kt.done;
+    }
+    group drain_0 {
+      sr.left = acc0.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_0[done] = y_sr.done;
+    }
+    group drain_1 {
+      sr.left = acc1.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_1[done] = y_sr.done;
+    }
+    group drain_2 {
+      sr.left = acc2.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_2[done] = y_sr.done;
+    }
+    group drain_3 {
+      sr.left = acc3.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_3[done] = y_sr.done;
+    }
+    group drain_4 {
+      sr.left = acc4.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_4[done] = y_sr.done;
+    }
+    group drain_5 {
+      sr.left = acc5.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_5[done] = y_sr.done;
+    }
+    group drain_6 {
+      sr.left = acc6.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_6[done] = y_sr.done;
+    }
+    group drain_7 {
+      sr.left = acc7.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_7[done] = y_sr.done;
+    }
+    group drain_8 {
+      sr.left = acc8.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_8[done] = y_sr.done;
+    }
+    group drain_9 {
+      sr.left = acc9.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_9[done] = y_sr.done;
+    }
+    group drain_10 {
+      sr.left = acc10.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_10[done] = y_sr.done;
+    }
+    group drain_11 {
+      sr.left = acc11.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_11[done] = y_sr.done;
+    }
+    group drain_12 {
+      sr.left = acc12.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_12[done] = y_sr.done;
+    }
+    group drain_13 {
+      sr.left = acc13.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_13[done] = y_sr.done;
+    }
+    group drain_14 {
+      sr.left = acc14.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_14[done] = y_sr.done;
+    }
+    group drain_15 {
+      sr.left = acc15.out;
+      sr.right = ext_sh.out;
+      gt_pos.left = sr.out; gt_pos.right = 24'd127;
+      lt_neg.left = sr.out; lt_neg.right = 24'd16777089;
+      sl.in = sr.out;
+      y_sl.in = y_sr.out;
+      y_cat.left = y_sl.out;
+      y_cat.right = gt_pos.out ? 8'd127;
+      y_cat.right = lt_neg.out ? 8'd129;
+      y_cat.right = !gt_pos.out & !lt_neg.out ? sl.out;
+      y_sr.in = y_cat.out;
+      y_sr.write_en = 1'd1;
+      drain_15[done] = y_sr.done;
+    }
+    group inc_grp {
+      add_g.left = grp.out; add_g.right = 1'd1; grp.in = add_g.out; grp.write_en = 1'd1;
+      inc_grp[done] = grp.done;
+    }
+  }
+  control {
+    seq {
+      init_outer;
+      repeat 2 {
+        seq {
+          init_inner;
+          repeat 8 { step_dot; }
+          seq {
+            drain_0;
+            drain_1;
+            drain_2;
+            drain_3;
+            drain_4;
+            drain_5;
+            drain_6;
+            drain_7;
+            drain_8;
+            drain_9;
+            drain_10;
+            drain_11;
+            drain_12;
+            drain_13;
+            drain_14;
+            drain_15;
+          }
+          inc_grp;
+        }
+      }
+    }
+  }
+}
