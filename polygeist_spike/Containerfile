@@ -1,0 +1,29 @@
+# Isolated llvm/Polygeist build (requires >= 60 GB free disk and 16+ GB RAM)
+FROM docker.io/library/ubuntu:24.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git cmake ninja-build build-essential clang lld python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt
+RUN git clone --recursive --depth 1 https://github.com/llvm/Polygeist.git
+
+RUN mkdir -p /opt/Polygeist/llvm-project/build && \
+    cd /opt/Polygeist/llvm-project/build && \
+    cmake -G Ninja ../llvm \
+      -DLLVM_ENABLE_PROJECTS="mlir;clang" \
+      -DLLVM_TARGETS_TO_BUILD="host" \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DLLVM_ENABLE_ASSERTIONS=OFF && \
+    ninja check-mlir && \
+    mkdir -p /opt/Polygeist/build && \
+    cd /opt/Polygeist/build && \
+    cmake -G Ninja .. \
+      -DMLIR_DIR=/opt/Polygeist/llvm-project/build/lib/cmake/mlir \
+      -DCLANG_DIR=/opt/Polygeist/llvm-project/build/lib/cmake/clang \
+      -DLLVM_TARGETS_TO_BUILD="host" \
+      -DCMAKE_BUILD_TYPE=Release && \
+    ninja cgeist polygeist-opt
+
+ENV PATH="/opt/Polygeist/build/bin:/opt/Polygeist/llvm-project/build/bin:${PATH}"
+WORKDIR /work
