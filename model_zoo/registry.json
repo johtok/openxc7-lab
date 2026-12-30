@@ -1079,6 +1079,26 @@
       "rhs_sample_us": 27.28,
       "sim_nrmse_pct_4k": 0.0404,
       "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). Exact 16/512 grid fix cut NRMSE 7.14x: 0.2885%->0.0404% (0.0018% from FP64!)"
+    },
+    {
+      "name": "ph_loudspeaker_v4_gl2_rhs_v4",
+      "category": "Physics Digital Twin — Concurrent LUT1D+LUT2D+8L MLP0+4L MLP1 + GL2 (70.6 kHz RHS, 0.1779% 40k!)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (36x36 GL2 + concurrent LUT1D/LUT2D/8L MLP0/4L MLP1, cmd=6 FULL_RHS_PAR)",
+      "overlay_id": "0xEBA200DE",
+      "overlay": "ebaz_hp01_ph_gl2_rhs_v4 (Amaranth HDL, 49.61 MHz STA, 12,857 SLICE_LUTX, 44 DSP48E1, 11 RAMB36+16 RAMB18, 255.3s P&R seed=5)",
+      "precision": "Q5.27 state/chord + INT16 LUTs/MLPs + 512-pt [-8,8] exact-grid interp-SiLU + linear tail (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "init_k_cyc": 23,
+      "chord_cyc": 243,
+      "step_cyc": 23,
+      "full_rhs_par_cyc": 708,
+      "gl2_sample_us": 20.36,
+      "rhs_sample_us": 14.16,
+      "full_10xrhs_gl2_us": 162.88,
+      "full_10xrhs_gl2_khz": 6.14,
+      "sim_nrmse_pct_40k": 0.1779,
+      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 3.75x faster FULL_RHS vs DB (70.6 kHz vs 18.8 kHz); 10xRHS+GL2=162.88 us (6.14 kHz)"
     }
   ]
 }
