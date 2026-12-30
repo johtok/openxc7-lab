@@ -1135,6 +1135,27 @@
       "smoke_khz": 187.26,
       "sim_nrmse_pct_40k": 0.1779,
       "note": "1024-sample autonomous PL burst @ 50 & 33.33 MHz: errs=0/1024 PASS (0 LSB DIFF!), e2e=5.47ms @ 50 MHz. Reuses GL2 lane-0 DSP -> 43/80 DSP48E1 (79% LUT, 51.7% BRAM)"
+    },
+    {
+      "name": "ph_loudspeaker_v4_autonomous_v2",
+      "category": "Physics Digital Twin — Pipelined Autonomous PL Engine v2 (0xEBA200E1: 3-stage ALU, dual-read ac_mem lerp, HW GL2 vec cmds, async CMD 6/7)",
+      "dataset": "PortHamiltonianLoudspeakerV4Thermal (3-stage pipelined Q5.27 ALU + signed(33) OP_ACT lerp + HW BUILD_Z1/Z2/STORE_R + LUT_ONLY/CMD_ASYNC)",
+      "overlay_id": "0xEBA200E1",
+      "overlay": "ebaz_hp01_ph_auto_v2 (Amaranth HDL, 47.80 MHz STA, 17,641 SLICE_LUTX, 43 DSP48E1, 21 RAMB36+22 RAMB18, 340.8s P&R seed=5)",
+      "precision": "Q5.27 pipelined shared-DSP scalar ALU + INT16 LUTs/MLPs + dual-read 4x256 linear-interp activation LUTs (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "burst_samples": 1024,
+      "smoke_cyc_per_smp": 240.0,
+      "smoke_us_per_smp": 4.8,
+      "smoke_khz": 208.33,
+      "full_40k_cyc_per_smp": 11724.1,
+      "full_40k_us_per_smp": 234.48,
+      "full_40k_khz": 4.265,
+      "full_40k_wall_s": 9.457,
+      "full_40k_nrmse_vs_fp64_pct": 0.281,
+      "full_40k_nrmse_vs_real_pct": 2.8355,
+      "note": "Smoke n=1024 @ 50/33.33 MHz: 240.0 cyc/smp (208.33 kHz), errs=0/1024 (0 LSB DIFF!). Full 40,000-smp PortHamiltonianLoudspeakerV4Thermal replay @ 50 MHz: 11,724.1 cyc/smp (4.265 kHz PL / 4.230 kHz E2E, 9.46s, 3.68x faster than 0xEBA200E0!), errs=0/3,072 max_lsb=0, vs FP64=0.2810% (i=0.2378%), vs real=2.8355% (+0.0162%), Tv=14.86K Tm=5.87K (exact 0.00K)"
     }
   ]
 }
