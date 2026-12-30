@@ -157,7 +157,7 @@
     </div>
     <div class="pill-row">
       <span class="chip live">&#9679; LIVE SILICON VERIFIED</span>
-      <span class="chip">HEAD + 0xEBA200D4</span>
+      <span class="chip">HEAD + 0xEBA200D5</span>
       <span class="chip">SLCR 0xF8000170 Verified</span>
       <span class="chip">12/12 iverilog Lint</span>
     </div>
@@ -166,8 +166,8 @@
   <section class="kpis">
     <div class="kpi green">
       <div class="label">Live-Verified Models</div>
-      <div class="val">33 / 33</div>
-      <div class="sub">Unique models across 19 overlays (<code>0xEBA200C1</code>&ndash;<code>D4</code>)</div>
+      <div class="val">36 / 36</div>
+      <div class="sub">Unique models across 20 overlays (<code>0xEBA200C1</code>&ndash;<code>D5</code>)</div>
     </div>
     <div class="kpi">
       <div class="label">TinyViT STA Boost</div>
@@ -337,6 +337,7 @@
       <div class="ov"><div class="id">0xEBA200D2</div><div class="nm">Amaranth 16L v3 Pipelined</div><div class="meta">101.74 MHz STA &middot; 35 DSP (-16!) &middot; 80s P&amp;R &middot; 84.60% @ 66.67 (17.7k @ 80 OC)</div></div>
       <div class="ov"><div class="id">0xEBA200D3</div><div class="nm">DDR3 Weight-Streaming Train</div><div class="meta">110.91 MHz STA &middot; 19 RAMB18 (0 RAMB36!) &middot; 397 KB &gt; 270 KB BRAM @ 80 MHz exact (272 MB/s)!</div></div>
       <div class="ov"><div class="id">0xEBA200D4</div><div class="nm">DDR3 B=32 Tile-Reuse Train</div><div class="meta">91.42 MHz STA &middot; 35 DSP &middot; 397 KB @ 80 MHz exact: <strong>1,812 smp/s (7.64&times;!)</strong> / 3,005 smp/s (128)!</div></div>
+      <div class="ov"><div class="id">0xEBA200D5</div><div class="nm">DDR3 B=32 512-Hid Train</div><div class="meta">92.06 MHz STA &middot; 35 DSP &middot; 69 RAMB18 &middot; <strong>794 KB (2.94&times; BRAM!)</strong> @ 80 MHz exact (915 smp/s)!</div></div>
     </div>
   </section>
 
@@ -380,7 +381,10 @@ const MODELS = [
   { name: "mnist_784_256_10_ddr_train", ds: "MNIST 784->256->10 (397KB DDR3)", group: "train", type: "DDR Train", overlay_id: "0xEBA200D3", mhz: 80.0, result: "10.40->84.30%", ref: "1.47x BRAM!", b1_k: 1477.16, b1_e: null, b32_k: null, b32_e: null, b16_note: "272.2 MB/s HP0 R/W (237 smp/s)", cpu: null, gpu: null },
   { name: "mnist_784_128_10_ddr_train", ds: "MNIST 784->128->10 (198.5KB DDR3)", group: "train", type: "DDR Train", overlay_id: "0xEBA200D3", mhz: 80.0, result: "15.80->86.00%", ref: "shared D3", b1_k: 739.52, b1_e: null, b32_k: null, b32_e: null, b16_note: "271.6 MB/s HP0 R/W (473 smp/s)", cpu: null, gpu: null },
   { name: "mnist_784_256_10_ddr_b32", ds: "MNIST 784->256->10 B=32 (397KB)", group: "train", type: "DDR B=32", overlay_id: "0xEBA200D4", mhz: 80.0, result: "10.40->85.20%", ref: "7.64x D3!", b1_k: 232.51, b1_e: null, b32_k: null, b32_e: null, b16_note: "2.72/2.76 s/ep (1,812 smp/s)", cpu: null, gpu: null },
-  { name: "mnist_784_128_10_ddr_b32", ds: "MNIST 784->128->10 B=32 (198.5KB)", group: "train", type: "DDR B=32", overlay_id: "0xEBA200D4", mhz: 66.67, result: "15.80->86.70%", ref: "shared D4", b1_k: 139.48, b1_e: null, b32_k: null, b32_e: null, b16_note: "1.62/1.66 s/ep (3,005 smp/s)", cpu: null, gpu: null }
+  { name: "mnist_784_128_10_ddr_b32", ds: "MNIST 784->128->10 B=32 (198.5KB)", group: "train", type: "DDR B=32", overlay_id: "0xEBA200D4", mhz: 66.67, result: "15.80->86.70%", ref: "shared D4", b1_k: 139.48, b1_e: null, b32_k: null, b32_e: null, b16_note: "1.62/1.66 s/ep (3,005 smp/s)", cpu: null, gpu: null },
+  { name: "fashion_mnist_784_256_10_ddr_b32", ds: "Fashion 784->256->10 B=32 (397KB)", group: "train", type: "DDR B=32", overlay_id: "0xEBA200D4", mhz: 80.0, result: "11.10->70.90%", ref: "+17.9%!", b1_k: 232.52, b1_e: null, b32_k: null, b32_e: null, b16_note: "2.72/2.76 s/ep (1,812 smp/s)", cpu: null, gpu: null },
+  { name: "mnist_784_512_10_ddr_b32", ds: "MNIST 784->512->10 B=32 (794KB)", group: "train", type: "DDR 512", overlay_id: "0xEBA200D5", mhz: 80.0, result: "11.20->82.50%", ref: "2.94x BRAM!", b1_k: 463.08, b1_e: null, b32_k: null, b32_e: null, b16_note: "5.43/5.47 s/ep (915 smp/s)", cpu: null, gpu: null },
+  { name: "fashion_mnist_784_512_10_ddr_b32", ds: "Fashion 784->512->10 B=32 (794KB)", group: "train", type: "DDR 512", overlay_id: "0xEBA200D5", mhz: 80.0, result: "11.00->69.80%", ref: "shared D5", b1_k: 463.08, b1_e: null, b32_k: null, b32_e: null, b16_note: "5.43/5.47 s/ep (915 smp/s)", cpu: null, gpu: null }
 ];
 
 const CHART_ROWS = [

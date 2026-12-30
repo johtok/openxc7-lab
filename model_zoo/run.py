@@ -169,6 +169,24 @@ TARGETS = {
         "model": "/tmp/mnist_train_128.bin",
         "mhz": 66.67,
     },
+    "fashion_mnist_784_256_10_ddr_b32": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_ddr_b32/top.bin",
+        "runner": "/tmp/am_train_ddr_b32_runner",
+        "model": "/tmp/fashion_train_256.bin",
+        "mhz": 80.0,
+    },
+    "mnist_784_512_10_ddr_b32": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_ddr_512/top.bin",
+        "runner": "/tmp/am_train_ddr_512_runner",
+        "model": "/tmp/mnist_train_512.bin",
+        "mhz": 80.0,
+    },
+    "fashion_mnist_784_512_10_ddr_b32": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_ddr_512/top.bin",
+        "runner": "/tmp/am_train_ddr_512_runner",
+        "model": "/tmp/fashion_train_512.bin",
+        "mhz": 80.0,
+    },
     "digits_onfpga_train_mlp": {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v4/top.bin",
         "runner": "/tmp/bfp8_train_runner",

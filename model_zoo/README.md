@@ -41,6 +41,9 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `mnist_784_128_10_ddr_train` | DDR3-streamed `784→128→10` (`198.5 KB`, shared `D3`) | `0xEBA200D3` | **`80.00`** (`110.91` STA) | **`15.80% → 86.00%`** (ep 1) | `739.5` inf (`472.9 smp/s` e2e) | **`10.53 / 10.57 s`** (**`271.6 MB/s` DDR3**) | — | — |
 | `mnist_784_256_10_ddr_b32` | DDR3 `B=32` `784→256→10` (`397 KB > 270 KB`, **`7.64×`!**) | `0xEBA200D4` | **`80.00`** (`91.42` STA) | **`10.40% → 85.20%`** (3 ep, exact!) | **`232.5` inf (`1,811.6 smp/s`)** | **`2.72 / 2.76 s`** (`66.6 MB/s` DDR3) | — | — |
 | `mnist_784_128_10_ddr_b32` | DDR3 `B=32` `784→128→10` (`198.5 KB`, shared `D4`) | `0xEBA200D4` | `66.67` (`91.42` STA) | **`15.80% → 86.70%`** (3 ep) | **`139.5` inf (`3,005.2 smp/s`)** | **`1.62 / 1.66 s`** (`55.2 MB/s` DDR3) | — | — |
+| `fashion_mnist_784_256_10_ddr_b32` | DDR3 `B=32` Fashion `784→256→10` (shared `D4`) | `0xEBA200D4` | **`80.00`** (`91.42` STA) | **`11.10% → 70.90%`** (3 ep, **`+17.9%`**!) | **`232.5` inf (`1,811.7 smp/s`)** | **`2.72 / 2.76 s`** (`66.6 MB/s` DDR3) | — | — |
+| `mnist_784_512_10_ddr_b32` | DDR3 `B=32` `784→512→10` (**`794 KB = 2.94×` BRAM!**) | `0xEBA200D5` | **`80.00`** (`92.06` STA) | **`11.20% → 82.50%`** (3 ep, exact!) | `463.1` inf (`914.5 smp/s` e2e) | **`5.43 / 5.47 s`** (`67.2 MB/s` DDR3) | — | — |
+| `fashion_mnist_784_512_10_ddr_b32` | DDR3 `B=32` Fashion `784→512→10` (**`2.94×` BRAM!**) | `0xEBA200D5` | **`80.00`** (`92.06` STA) | **`11.00% → 69.80%`** (3 ep) | `463.1` inf (`914.5 smp/s` e2e) | **`5.43 / 5.47 s`** (`67.2 MB/s` DDR3) | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)
