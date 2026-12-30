@@ -961,6 +961,23 @@
       "ep_kernel_ms": 93342.6,
       "ep_e2e_ms": 93848.5,
       "host_overhead_pct": 0.54
+    },
+    {
+      "name": "ph_loudspeaker_v4_gl2_chord",
+      "category": "Physics Digital Twin — 6-Lane Q5.27 GL2 Implicit Chord Solver (Loudspeaker.py)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (19 states, d_lat=6, M_inv_36 36x36, Q5.27, 0 LSB diff vs Python)",
+      "overlay_id": "0xEBA200DA",
+      "overlay": "ebaz_hp01_ph_gl2 (Amaranth HDL, 47.27 MHz STA, 9,581 SLICE_LUTX, 28 DSP48E1, 6 RAMB18E1, 185.0s P&R seed=5)",
+      "precision": "Q5.27 signed 32-bit (64-bit Q10.54 exact accum, round-to-nearest-half-up)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "init_k_cyc": 23,
+      "chord_cyc": 243,
+      "chord_us": 4.86,
+      "step_cyc": 22,
+      "sample_us": 20.32,
+      "realtime_khz": 49.2,
+      "note": "K_errs=0/36, Z_errs=0/18 (0 LSB diff live). 6.15x faster than 8 kHz audio; leaves 52 DSPs & 114 RAMB18 free for rhs_norm LUT/MLP"
     }
   ]
 }
