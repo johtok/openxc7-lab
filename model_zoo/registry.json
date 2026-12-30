@@ -1058,6 +1058,27 @@
       "gl2_sample_us": 20.36,
       "rhs_sample_us": 27.28,
       "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 1.95x faster full_rhs (36.7 kHz vs 18.8 kHz); 2x_rhs+GL2=74.92 us (13.3 kHz)"
+    },
+    {
+      "name": "ph_loudspeaker_v4_gl2_rhs_v3",
+      "category": "Physics Digital Twin — 4-Lane MLP + Tail-Exact [-8,8] Interp-SiLU + GL2 (0.29% NRMSE!)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (36x36 GL2 + 22x256 LUT1D + 4x64x64 LUT2D + 4-lane MLPs w/ Q5.10 tail-exact SiLU)",
+      "overlay_id": "0xEBA200DD",
+      "overlay": "ebaz_hp01_ph_gl2_rhs_v3 (Amaranth HDL, 49.97 MHz STA, 11,639 SLICE_LUTX, 33 DSP48E1, 11 RAMB36+11 RAMB18, 160.0s P&R seed=5)",
+      "precision": "Q5.27 state/chord + INT16 LUTs/MLPs + 512-pt [-8,8] interp-SiLU + exact linear tail (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "init_k_cyc": 23,
+      "chord_cyc": 243,
+      "step_cyc": 23,
+      "lut1d_cyc": 91,
+      "lut2d_cyc": 35,
+      "mlp0_cyc": 883,
+      "mlp1_cyc": 355,
+      "gl2_sample_us": 20.36,
+      "rhs_sample_us": 27.28,
+      "sim_nrmse_pct_4k": 0.2885,
+      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 3.21x lower error vs 0xEBA200DC (0.29% vs 1.23%)"
     }
   ]
 }
