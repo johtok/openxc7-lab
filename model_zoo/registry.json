@@ -1099,6 +1099,26 @@
       "full_10xrhs_gl2_khz": 6.14,
       "sim_nrmse_pct_40k": 0.1779,
       "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 3.75x faster FULL_RHS vs DB (70.6 kHz vs 18.8 kHz); 10xRHS+GL2=162.88 us (6.14 kHz)"
+    },
+    {
+      "name": "ph_loudspeaker_v4_gl2_rhs_v5",
+      "category": "Physics Digital Twin — Zero-Bubble Streaming 8L+4L Parallel RHS + GL2 (14.86 kHz RT! 1.86x over 8 kHz!)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (36x36 GL2 + concurrent zero-bubble LUT1D/LUT2D/8L MLP0/4L MLP1 + dual-read SiLU)",
+      "overlay_id": "0xEBA200DF",
+      "overlay": "ebaz_hp01_ph_gl2_rhs_v5 (Amaranth HDL, 48.52 MHz STA, 13,019 SLICE_LUTX, 44 DSP48E1, 11 RAMB36+18 RAMB18, 225.0s P&R seed=5)",
+      "precision": "Q5.27 state/chord + INT16 LUTs/MLPs + dual-read 512-pt [-8,8] exact-grid interp-SiLU + linear tail (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "init_k_cyc": 23,
+      "chord_cyc": 243,
+      "step_cyc": 23,
+      "full_rhs_par_cyc": 230,
+      "gl2_sample_us": 20.36,
+      "rhs_sample_us": 4.6,
+      "full_10xrhs_gl2_us": 67.28,
+      "full_10xrhs_gl2_khz": 14.86,
+      "sim_nrmse_pct_40k": 0.1779,
+      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 11.5x faster FULL_RHS vs DB (217.4 kHz!). 14.86 kHz RT @ 50 MHz, 9.91 kHz RT @ 33.33 MHz!"
     }
   ]
 }
