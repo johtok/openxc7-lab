@@ -978,6 +978,44 @@
       "sample_us": 20.32,
       "realtime_khz": 49.2,
       "note": "K_errs=0/36, Z_errs=0/18 (0 LSB diff live). 6.15x faster than 8 kHz audio; leaves 52 DSPs & 114 RAMB18 free for rhs_norm LUT/MLP"
+    },
+    {
+      "name": "mnist_full60k_512_q8sr_lr",
+      "category": "Full Official 60k/10k Benchmark — Runtime LR-Shift Decay + Fisher-Yates Shuffle (ALL-TIME RECORD 92.82%!)",
+      "dataset": "MNIST FULL (784->512->10, 794 KB = 2.94x BRAM, 60,000 train / 10,000 test, 4 ep)",
+      "overlay_id": "0xEBA200D9",
+      "overlay": "ebaz_hp01_am_train_q8sr_lr (Amaranth HDL, 73.91 MHz STA, 11,602 SLICE_LUTX, 35 DSP, 5 RAMB36+56 RAMB18, 340.8s P&R seed=5)",
+      "precision": "Q8.8 + 16b Galois LFSR SR + runtime lr_sh decay",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "batch_size": 16,
+      "accuracy_pct": 92.82,
+      "ep1_accuracy_pct": 92.82,
+      "ep2_accuracy_pct": 92.32,
+      "ep3_accuracy_pct": 92.34,
+      "ep4_accuracy_pct": 53.86,
+      "train_samples_per_sec": 491.4,
+      "note": "Runtime lr_sh=5/4/3 hit 9,282/10,000 (92.82%) on official MNIST 60k/10k; ep4 tested lr_sh=8/7/6"
+    },
+    {
+      "name": "ph_loudspeaker_v4_gl2_rhs",
+      "category": "Physics Digital Twin — Full Pipelined GL2 + 1D/2D LUT + Latent SiLU MLP Coprocessor (Loudspeaker.py)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (36x36 GL2 + 22x256 LUT1D + 4x64x64 LUT2D + lat_port 4->32->32->12 + lat_damp 4->16->16->6)",
+      "overlay_id": "0xEBA200DB",
+      "overlay": "ebaz_hp01_ph_gl2_rhs (Amaranth HDL, 50.49 MHz STA, 11,613 SLICE_LUTX, 30 DSP48E1, 12 RAMB36+7 RAMB18, 260.3s P&R seed=8)",
+      "precision": "Q5.27 state/chord + INT16 LUTs/MLPs + Q1.14 SiLU LUT (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "init_k_cyc": 23,
+      "chord_cyc": 243,
+      "step_cyc": 23,
+      "lut1d_cyc": 91,
+      "lut2d_cyc": 35,
+      "mlp0_cyc": 1919,
+      "mlp1_cyc": 609,
+      "gl2_sample_us": 20.36,
+      "rhs_sample_us": 53.08,
+      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 MHz). GL2=49.1 kHz, full rhs_norm=18.8 kHz RT!"
     }
   ]
 }
