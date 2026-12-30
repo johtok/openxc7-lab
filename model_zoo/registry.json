@@ -1015,7 +1015,29 @@
       "mlp1_cyc": 609,
       "gl2_sample_us": 20.36,
       "rhs_sample_us": 53.08,
-      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 MHz). GL2=49.1 kHz, full rhs_norm=18.8 kHz RT!"
+      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 MHz). GL2=49.1 kHz, full rhs_norm=18.8 kHz RT!",
+      "closed_loop_33mhz_note": "K_DIV=8192 + ACT_S=2048 live @ 33.33 MHz: t=0..14 vs FP64 i=0.3647% x=1.1312% v=2.0518% (593.7 smp/s GP0 loop)"
+    },
+    {
+      "name": "fashion_mnist_full60k_512_q8sr_lr",
+      "category": "Full Official 60k/10k Benchmark — Runtime LR-Shift Decay + Fisher-Yates Shuffle (Fashion 512)",
+      "dataset": "Fashion-MNIST FULL (784->512->10, 794 KB = 2.94x BRAM, 60,000 train / 10,000 test, 3 ep)",
+      "overlay_id": "0xEBA200D9",
+      "overlay": "ebaz_hp01_am_train_q8sr_lr (shared bitstream, zero re-synthesis)",
+      "precision": "Q8.8 + 16b Galois LFSR SR + runtime lr_sh decay",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "batch_size": 16,
+      "init_accuracy_pct": 10.11,
+      "accuracy_pct": 79.06,
+      "ep1_accuracy_pct": 79.06,
+      "ep2_accuracy_pct": 73.03,
+      "ep3_accuracy_pct": 78.86,
+      "train_samples_per_sec": 491.4,
+      "ep_kernel_ms": 121596.0,
+      "ep_e2e_ms": 122109.1,
+      "host_overhead_pct": 0.42,
+      "note": "lr_sh=5/4/3->6/5/4->7/6/5 on official Fashion-MNIST 60k/10k (0xEBA200D8 fixed LR remains best Fashion at 80.99%)"
     }
   ]
 }
