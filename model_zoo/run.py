@@ -235,6 +235,18 @@ TARGETS = {
         "model": "/tmp/fashion_train_1024.bin",
         "mhz": 66.67,
     },
+    "mnist_full60k_512_q8sr": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_q8sr_1024/top.bin",
+        "runner": "/tmp/am_train_q8sr_1024_runner",
+        "model": "/tmp/mnist_60k_512.bin",
+        "mhz": 66.67,
+    },
+    "fashion_mnist_full60k_512_q8sr": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_q8sr_1024/top.bin",
+        "runner": "/tmp/am_train_q8sr_1024_runner",
+        "model": "/tmp/fashion_60k_512.bin",
+        "mhz": 66.67,
+    },
     "digits_onfpga_train_mlp": {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v4/top.bin",
         "runner": "/tmp/bfp8_train_runner",

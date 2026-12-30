@@ -166,7 +166,7 @@
   <section class="kpis">
     <div class="kpi green">
       <div class="label">Live-Verified Models</div>
-      <div class="val">44 / 44</div>
+      <div class="val">46 / 46</div>
       <div class="sub">Unique models across 23 overlays (<code>0xEBA200C1</code>&ndash;<code>D8</code>)</div>
     </div>
     <div class="kpi">
@@ -395,7 +395,9 @@ const MODELS = [
   { name: "mnist_784_512_10_q8sr", ds: "MNIST 784->512->10 Q8.8+SR (794KB)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.70->88.70%", ref: "BEST MNIST!", b1_k: 642.51, b1_e: null, b32_k: null, b32_e: null, b16_note: "7.78/7.83 s/ep (+6.2%!)", cpu: null, gpu: null },
   { name: "fashion_mnist_784_512_10_q8sr", ds: "Fashion 784->512->10 Q8.8+SR", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.00->70.60%", ref: "shared D8", b1_k: 642.5, b1_e: null, b32_k: null, b32_e: null, b16_note: "7.78/7.83 s/ep (639 smp/s)", cpu: null, gpu: null },
   { name: "mnist_784_1024_10_q8sr", ds: "MNIST 784->1024->10 (1.59MB!)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "15.90->86.50%", ref: "5.88x BRAM!", b1_k: 1282.61, b1_e: null, b32_k: null, b32_e: null, b16_note: "15.55/15.60 s/ep (0.27% ovh)", cpu: null, gpu: null },
-  { name: "fashion_mnist_784_1024_10_q8sr", ds: "Fashion 784->1024->10 (1.59MB!)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.30->72.80%", ref: "BEST FASH!", b1_k: 1282.62, b1_e: null, b32_k: null, b32_e: null, b16_note: "15.55/15.60 s/ep (92.2 MB/s)", cpu: null, gpu: null }
+  { name: "fashion_mnist_784_1024_10_q8sr", ds: "Fashion 784->1024->10 (1.59MB!)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.30->72.80%", ref: "BEST FASH!", b1_k: 1282.62, b1_e: null, b32_k: null, b32_e: null, b16_note: "15.55/15.60 s/ep (92.2 MB/s)", cpu: null, gpu: null },
+  { name: "mnist_full60k_512_q8sr", ds: "MNIST FULL 60k/10k (794KB!)", group: "train", type: "60k Full", overlay_id: "0xEBA200D8", mhz: 66.67, result: "13.52->91.37%", ref: "91.4% 10k!", b1_k: 640.99, b1_e: null, b32_k: null, b32_e: null, b16_note: "93.3/93.8 s/ep (0.54% ovh)", cpu: null, gpu: null },
+  { name: "fashion_mnist_full60k_512_q8sr", ds: "Fashion FULL 60k/10k (794KB!)", group: "train", type: "60k Full", overlay_id: "0xEBA200D8", mhz: 66.67, result: "10.11->80.99%", ref: "81.0% 10k!", b1_k: 640.99, b1_e: null, b32_k: null, b32_e: null, b16_note: "93.3/93.8 s/ep (91.8 MB/s)", cpu: null, gpu: null }
 ];
 
 const CHART_ROWS = [

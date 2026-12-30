@@ -52,6 +52,8 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `fashion_mnist_784_512_10_q8sr` | `Q8.8+LFSR-SR` Fashion `784→512→10` (shared `D8`) | `0xEBA200D8` | `66.67` (`85.48` STA) | **`11.00% → 70.60%`** (3 ep) | `642.5` inf (`639.0 smp/s`) | **`7.78 / 7.83 s`** (`91.9 MB/s` DDR3) | — | — |
 | `mnist_784_1024_10_q8sr` | **`Q8.8+LFSR-SR` `784→1024→10` (`1.59 MB = 5.88×` BRAM!)** | `0xEBA200D8` | `66.67` (`85.48` STA) | **`15.90% → 86.50%`** (`85.6%` ep3) | `1,283` inf (`320.6 smp/s`) | **`15.55 / 15.60 s`** (`0.27%` ovh) | — | — |
 | `fashion_mnist_784_1024_10_q8sr` | **`Q8.8+LFSR-SR` Fashion `1024` (`72.80%` RECORD!)** | `0xEBA200D8` | `66.67` (`85.48` STA) | **`11.30% → 72.80%`** (**`+19.8%`** vs `32`!) | `1,283` inf (`320.6 smp/s`) | **`15.55 / 15.60 s`** (`92.2 MB/s` DDR3) | — | — |
+| `mnist_full60k_512_q8sr` | **FULL `60k/10k` `MNIST` `784→512→10` (`Q8.8+SR`)** | `0xEBA200D8` | `66.67` (`85.48` STA) | **`13.52% → 91.37%`** (ep 1, `10k` test!) | `641.0` inf (`639.3 smp/s`) | **`93.34 / 93.85 s`** (`0.54%` ovh) | — | — |
+| `fashion_mnist_full60k_512_q8sr` | **FULL `60k/10k` `Fashion` `784→512→10` (`Q8.8+SR`)** | `0xEBA200D8` | `66.67` (`85.48` STA) | **`10.11% → 80.99%`** (2 ep, `10k` test!) | `641.0` inf (`639.3 smp/s`) | **`93.34 / 93.85 s`** (`91.8 MB/s` DDR3) | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)
