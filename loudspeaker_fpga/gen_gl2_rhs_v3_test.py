@@ -74,7 +74,7 @@ def main() -> int:
     mb[:76] = lp_qb
     mb[76:114] = ld_qb
 
-    xs = np.linspace(-8.0, 8.0, 512, dtype=np.float64)
+    xs = -8.0 + np.arange(512, dtype=np.float64) * (16.0 / 512.0)
     silu_i16 = np.clip(np.round((xs / (1.0 + np.exp(-np.clip(xs, -40.0, 40.0)))) * ACT_S), -32768, 32767).astype(np.int16)
     mlp_in = np.array([int(0.45 * ACT_S), int(-0.30 * ACT_S), int(0.62 * ACT_S), int(-0.18 * ACT_S)], dtype=np.int16)
     sh0 = sh1 = sh2 = 12
