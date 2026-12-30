@@ -157,7 +157,7 @@
     </div>
     <div class="pill-row">
       <span class="chip live">&#9679; LIVE SILICON VERIFIED</span>
-      <span class="chip">HEAD + 0xEBA200D7</span>
+      <span class="chip">HEAD + 0xEBA200D8</span>
       <span class="chip">SLCR 0xF8000170 Verified</span>
       <span class="chip">12/12 iverilog Lint</span>
     </div>
@@ -166,8 +166,8 @@
   <section class="kpis">
     <div class="kpi green">
       <div class="label">Live-Verified Models</div>
-      <div class="val">40 / 40</div>
-      <div class="sub">Unique models across 22 overlays (<code>0xEBA200C1</code>&ndash;<code>D7</code>)</div>
+      <div class="val">44 / 44</div>
+      <div class="sub">Unique models across 23 overlays (<code>0xEBA200C1</code>&ndash;<code>D8</code>)</div>
     </div>
     <div class="kpi">
       <div class="label">TinyViT STA Boost</div>
@@ -340,6 +340,7 @@
       <div class="ov"><div class="id">0xEBA200D5</div><div class="nm">DDR3 B=32 512-Hid Train</div><div class="meta">92.06 MHz STA &middot; 35 DSP &middot; 69 RAMB18 &middot; <strong>794 KB (2.94&times; BRAM!)</strong> @ 80 MHz exact (915 smp/s)!</div></div>
       <div class="ov"><div class="id">0xEBA200D6</div><div class="nm">INT8 + LFSR-SR Train</div><div class="meta">82.07 MHz STA &middot; 9,529 LUTs &middot; 35 DSP &middot; <strong>1.00 B/p (-53% DDR3!)</strong> &middot; 85.90% MNIST 512 (+12%!)</div></div>
       <div class="ov"><div class="id">0xEBA200D7</div><div class="nm">BFP8(g=32) + LFSR-SR</div><div class="meta">72.03 MHz STA &middot; 14,031 LUTs &middot; 35 DSP &middot; <strong>1.02 B/p &middot; 87.40% MNIST 512!</strong></div></div>
+      <div class="ov"><div class="id">0xEBA200D8</div><div class="nm">Q8.8+SR 1024-Hid (5.88&times; BRAM)</div><div class="meta">85.48 MHz STA &middot; 66 RAMB18 &middot; <strong>88.70% MNIST 512 / 72.80% Fashion 1024 (813k params!)</strong></div></div>
     </div>
   </section>
 
@@ -390,7 +391,11 @@ const MODELS = [
   { name: "mnist_784_256_10_int8sr", ds: "MNIST 784->256->10 INT8+SR (196KB)", group: "train", type: "INT8+SR", overlay_id: "0xEBA200D6", mhz: 66.67, result: "10.40->84.90%", ref: "-53% DDR3!", b1_k: 253.15, b1_e: null, b32_k: null, b32_e: null, b16_note: "2.88/2.92 s/ep (1,710 smp/s)", cpu: null, gpu: null },
   { name: "mnist_784_512_10_int8sr", ds: "MNIST 784->512->10 INT8+SR (392KB)", group: "train", type: "INT8+SR", overlay_id: "0xEBA200D6", mhz: 66.67, result: "11.20->85.90%", ref: "+12% vs D5!", b1_k: 504.02, b1_e: null, b32_k: null, b32_e: null, b16_note: "5.75/5.79 s/ep (863 smp/s)", cpu: null, gpu: null },
   { name: "fashion_mnist_784_512_10_int8sr", ds: "Fashion 784->512->10 INT8+SR", group: "train", type: "INT8+SR", overlay_id: "0xEBA200D6", mhz: 66.67, result: "11.00->39.30%", ref: "ablation", b1_k: 504.02, b1_e: null, b32_k: null, b32_e: null, b16_note: "31.7 MB/s DDR3 (fixed exp)", cpu: null, gpu: null },
-  { name: "mnist_784_512_10_bfp8sr", ds: "MNIST 784->512->10 BFP8+SR (400KB)", group: "train", type: "BFP8+SR", overlay_id: "0xEBA200D7", mhz: 50.0, result: "11.20->87.40%", ref: "1.02 B/p!", b1_k: 669.73, b1_e: null, b32_k: null, b32_e: null, b16_note: "7.62/7.67 s/ep (24.3 MB/s)", cpu: null, gpu: null }
+  { name: "mnist_784_512_10_bfp8sr", ds: "MNIST 784->512->10 BFP8+SR (400KB)", group: "train", type: "BFP8+SR", overlay_id: "0xEBA200D7", mhz: 50.0, result: "11.20->87.40%", ref: "1.02 B/p!", b1_k: 669.73, b1_e: null, b32_k: null, b32_e: null, b16_note: "7.62/7.67 s/ep (24.3 MB/s)", cpu: null, gpu: null },
+  { name: "mnist_784_512_10_q8sr", ds: "MNIST 784->512->10 Q8.8+SR (794KB)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.70->88.70%", ref: "BEST MNIST!", b1_k: 642.51, b1_e: null, b32_k: null, b32_e: null, b16_note: "7.78/7.83 s/ep (+6.2%!)", cpu: null, gpu: null },
+  { name: "fashion_mnist_784_512_10_q8sr", ds: "Fashion 784->512->10 Q8.8+SR", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.00->70.60%", ref: "shared D8", b1_k: 642.5, b1_e: null, b32_k: null, b32_e: null, b16_note: "7.78/7.83 s/ep (639 smp/s)", cpu: null, gpu: null },
+  { name: "mnist_784_1024_10_q8sr", ds: "MNIST 784->1024->10 (1.59MB!)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "15.90->86.50%", ref: "5.88x BRAM!", b1_k: 1282.61, b1_e: null, b32_k: null, b32_e: null, b16_note: "15.55/15.60 s/ep (0.27% ovh)", cpu: null, gpu: null },
+  { name: "fashion_mnist_784_1024_10_q8sr", ds: "Fashion 784->1024->10 (1.59MB!)", group: "train", type: "Q8.8+SR", overlay_id: "0xEBA200D8", mhz: 66.67, result: "11.30->72.80%", ref: "BEST FASH!", b1_k: 1282.62, b1_e: null, b32_k: null, b32_e: null, b16_note: "15.55/15.60 s/ep (92.2 MB/s)", cpu: null, gpu: null }
 ];
 
 const CHART_ROWS = [

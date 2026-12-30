@@ -211,6 +211,30 @@ TARGETS = {
         "model": "/tmp/mnist_train_512.bin",
         "mhz": 50.0,
     },
+    "mnist_784_512_10_q8sr": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_q8sr_1024/top.bin",
+        "runner": "/tmp/am_train_q8sr_1024_runner",
+        "model": "/tmp/mnist_train_512.bin",
+        "mhz": 66.67,
+    },
+    "fashion_mnist_784_512_10_q8sr": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_q8sr_1024/top.bin",
+        "runner": "/tmp/am_train_q8sr_1024_runner",
+        "model": "/tmp/fashion_train_512.bin",
+        "mhz": 66.67,
+    },
+    "mnist_784_1024_10_q8sr": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_q8sr_1024/top.bin",
+        "runner": "/tmp/am_train_q8sr_1024_runner",
+        "model": "/tmp/mnist_train_1024.bin",
+        "mhz": 66.67,
+    },
+    "fashion_mnist_784_1024_10_q8sr": {
+        "bin": "artifacts/shells/ebaz_hp01_am_train_q8sr_1024/top.bin",
+        "runner": "/tmp/am_train_q8sr_1024_runner",
+        "model": "/tmp/fashion_train_1024.bin",
+        "mhz": 66.67,
+    },
     "digits_onfpga_train_mlp": {
         "bin": "artifacts/shells/ebaz_hp01_bfp8_train_v4/top.bin",
         "runner": "/tmp/bfp8_train_runner",

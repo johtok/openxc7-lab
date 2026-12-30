@@ -48,6 +48,10 @@ All numbers below are **SLCR-unlocked (`devmem 0xF8000008 32 0xDF0D`)**, read-ba
 | `mnist_784_512_10_int8sr` | **`INT8+LFSR-SR`** `784→512→10` (`392 KB`, **`+12%` vs `D5`**) | `0xEBA200D6` | `66.67` (`82.07` STA) | **`11.20% → 85.90%`** (5 ep) | `504.0` inf (**`862.8 smp/s`**) | **`5.75 / 5.79 s`** (`31.7 MB/s` DDR3) | — | — |
 | `fashion_mnist_784_512_10_int8sr` | `INT8+LFSR-SR` Fashion `784→512→10` (ablation) | `0xEBA200D6` | `66.67` (`82.07` STA) | `11.00% → 39.30%` (best ep) | `504.0` inf (`862.8 smp/s`) | `5.75 / 5.79 s` (`31.7 MB/s` DDR3) | — | — |
 | `mnist_784_512_10_bfp8sr` | **`BFP8(g=32)+SR`** `784→512→10` (**`400 KB`, `87.4%`!**) | `0xEBA200D7` | `50.00` (`72.03` STA) | **`11.20% → 87.40%`** (`86.8%` @ `66.7`) | `669.7` inf (`652.2 smp/s`) | **`7.62 / 7.67 s`** (`24.3 MB/s` DDR3) | — | — |
+| `mnist_784_512_10_q8sr` | **`Q8.8+LFSR-SR`** `784→512→10` (**`88.70%` RECORD!**) | `0xEBA200D8` | `66.67` (`85.48` STA) | **`11.70% → 88.70%`** (**`+6.2%`** vs `D5`!) | `642.5` inf (`639.0 smp/s`) | **`7.78 / 7.83 s`** (`91.9 MB/s` DDR3) | — | — |
+| `fashion_mnist_784_512_10_q8sr` | `Q8.8+LFSR-SR` Fashion `784→512→10` (shared `D8`) | `0xEBA200D8` | `66.67` (`85.48` STA) | **`11.00% → 70.60%`** (3 ep) | `642.5` inf (`639.0 smp/s`) | **`7.78 / 7.83 s`** (`91.9 MB/s` DDR3) | — | — |
+| `mnist_784_1024_10_q8sr` | **`Q8.8+LFSR-SR` `784→1024→10` (`1.59 MB = 5.88×` BRAM!)** | `0xEBA200D8` | `66.67` (`85.48` STA) | **`15.90% → 86.50%`** (`85.6%` ep3) | `1,283` inf (`320.6 smp/s`) | **`15.55 / 15.60 s`** (`0.27%` ovh) | — | — |
+| `fashion_mnist_784_1024_10_q8sr` | **`Q8.8+LFSR-SR` Fashion `1024` (`72.80%` RECORD!)** | `0xEBA200D8` | `66.67` (`85.48` STA) | **`11.30% → 72.80%`** (**`+19.8%`** vs `32`!) | `1,283` inf (`320.6 smp/s`) | **`15.55 / 15.60 s`** (`92.2 MB/s` DDR3) | — | — |
 
 ## Queued Embedded / Wild Additions
 - **Full DeepFilterNet3-style denoiser:** `ERB+GRU` + **5-tap `Q1.7` temporal `DF` FIR** ([train_dfn3_df5.py](file:///home/johtok/openxc7-lab/ml_e2e/train_dfn3_df5.py): validated **`3.63 → 14.63 dB` (`ERB+GRU`) → `15.66 dB` (`+DF5 Q1.7`, `+1.04 dB` extra, `-0.01 dB` vs `FP32`)**; next: fuse into `0xEBA200C4` `PH_OUT`)
