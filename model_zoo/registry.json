@@ -1119,6 +1119,22 @@
       "full_10xrhs_gl2_khz": 14.86,
       "sim_nrmse_pct_40k": 0.1779,
       "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 11.5x faster FULL_RHS vs DB (217.4 kHz!). 14.86 kHz RT @ 50 MHz, 9.91 kHz RT @ 33.33 MHz!"
+    },
+    {
+      "name": "ph_loudspeaker_v4_autonomous",
+      "category": "Physics Digital Twin — Autonomous Microcoded PL Engine + 1024-Sample Burst Buffers (0xEBA200E0)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (microcoded Q5.27 ALU + CALL/RET + 4x256 Act LUTs + 0xEBA200DF cores + 1024x4/3 BRAM buffers)",
+      "overlay_id": "0xEBA200E0",
+      "overlay": "ebaz_hp01_ph_auto (Amaranth HDL, 49.74 MHz STA, 14,007 SLICE_LUTX, 43 DSP48E1, 20 RAMB36+22 RAMB18, 260.0s P&R seed=5)",
+      "precision": "Q5.27 shared-DSP scalar ALU + INT16 LUTs/MLPs + 4x256 exact-grid activation LUTs (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "burst_samples": 1024,
+      "smoke_cyc_per_smp": 267.0,
+      "smoke_us_per_smp": 5.34,
+      "smoke_khz": 187.26,
+      "sim_nrmse_pct_40k": 0.1779,
+      "note": "1024-sample autonomous PL burst @ 50 & 33.33 MHz: errs=0/1024 PASS (0 LSB DIFF!), e2e=5.47ms @ 50 MHz. Reuses GL2 lane-0 DSP -> 43/80 DSP48E1 (79% LUT, 51.7% BRAM)"
     }
   ]
 }
