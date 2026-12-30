@@ -1038,6 +1038,26 @@
       "ep_e2e_ms": 122109.1,
       "host_overhead_pct": 0.42,
       "note": "lr_sh=5/4/3->6/5/4->7/6/5 on official Fashion-MNIST 60k/10k (0xEBA200D8 fixed LR remains best Fashion at 80.99%)"
+    },
+    {
+      "name": "ph_loudspeaker_v4_gl2_rhs_v2",
+      "category": "Physics Digital Twin — 4-Lane Parallel MLP + 512-pt Interp-SiLU + GL2 Coprocessor (Loudspeaker.py)",
+      "dataset": "PortHamiltonianLoudspeakerV4 (36x36 GL2 + 22x256 LUT1D + 4x64x64 LUT2D + 4-lane lat_port/lat_damp MLPs)",
+      "overlay_id": "0xEBA200DC",
+      "overlay": "ebaz_hp01_ph_gl2_rhs_v2 (Amaranth HDL, 49.49 MHz STA, 11,597 SLICE_LUTX, 33 DSP48E1, 11 RAMB36+11 RAMB18, 190.0s P&R seed=3)",
+      "precision": "Q5.27 state/chord + INT16 LUTs/MLPs + 512-pt linear-interp Q4.11 SiLU LUT (0 LSB diff live)",
+      "status": "verified_live",
+      "max_exact_mhz": 50.0,
+      "init_k_cyc": 23,
+      "chord_cyc": 243,
+      "step_cyc": 23,
+      "lut1d_cyc": 91,
+      "lut2d_cyc": 35,
+      "mlp0_cyc": 883,
+      "mlp1_cyc": 355,
+      "gl2_sample_us": 20.36,
+      "rhs_sample_us": 27.28,
+      "note": "K=0/36 Z=0/18 L1=0/22 L2=0/4 M0=0/12 M1=0/6 (0 LSB diff live @ 50 & 33.33 MHz). 1.95x faster full_rhs (36.7 kHz vs 18.8 kHz); 2x_rhs+GL2=74.92 us (13.3 kHz)"
     }
   ]
 }
